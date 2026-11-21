@@ -16,7 +16,8 @@ import {
 import type { Order, OrderRow } from '@darjeeling/shared/types';
 import { supabase } from '@/lib/supabase';
 import { registerForPush } from '@/lib/push';
-import { colors, font, radii, styles, type } from '@/lib/theme';
+import { colors, font, radii, useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { useOrder } from '@/hooks/queries';
 import { useAuth } from '@/state/auth';
 import { useToast } from '@/state/toast';
@@ -32,6 +33,8 @@ const STEP_ICON: Record<string, typeof Check> = {
 };
 
 export default function OrderScreen() {
+  const { styles } = useTheme();
+  const { t } = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const orderId = id ?? null;
   const { user, loading: authLoading } = useAuth();
@@ -63,21 +66,21 @@ export default function OrderScreen() {
   useEffect(() => {
     const status = order?.status ?? null;
     if (status && previousStatus.current && previousStatus.current !== status && status === 'ready') {
-      toast.show('Your order is ready for pickup! 🛎', 'success');
+      toast.show(`${t('order.ready')} 🛎`, 'success');
     }
     previousStatus.current = status;
-  }, [order?.status, toast]);
+  }, [order?.status, toast, t]);
 
   if (!authLoading && !user) {
     return (
       <View style={[styles.screen, { padding: 16 }]}>
         <EmptyState
           art={<Lock color={colors.marigold} size={40} />}
-          title="Sign in to see this order"
-          message="Orders are private to the account that placed them."
+          title={t('order.signinTitle')}
+          message={t('order.signinBody')}
           action={
             <Button
-              title="Sign in"
+              title={t('acct.signIn')}
               variant="primary"
               onPress={() => router.push({ pathname: '/signin', params: { next: `/order/${orderId ?? ''}` } })}
             />
@@ -86,11 +89,11 @@ export default function OrderScreen() {
       </View>
     );
   }
-  if (isLoading || authLoading) return <LoadingScreen label="Loading your order…" />;
+  if (isLoading || authLoading) return <LoadingScreen label={t('order.loading')} />;
   if (isError && !order) {
     return (
       <View style={[styles.screen, { padding: 16 }]}>
-        <ErrorState message="We couldn't load your order." onRetry={() => refetch()} />
+        <ErrorState message={t('order.notFound')} onRetry={() => refetch()} />
       </View>
     );
   }
@@ -98,9 +101,9 @@ export default function OrderScreen() {
     return (
       <View style={[styles.screen, { padding: 16 }]}>
         <EmptyState
-          title="Order not found"
-          message="We couldn't find that order on your account."
-          action={<Button title="Back to the menu" variant="action" onPress={() => router.navigate('/menu')} />}
+          title={t('order.notFoundTitle')}
+          message={t('order.notFound')}
+          action={<Button title={t('cart.browseMenu')} variant="action" onPress={() => router.navigate('/menu')} />}
         />
       </View>
     );
@@ -116,6 +119,8 @@ export default function OrderScreen() {
 }
 
 function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshing: boolean; onRefresh: () => void }) {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const status = order.status;
   const paid = Boolean(order.paid_at);
   const cancelled = status === 'cancelled';
@@ -136,7 +141,7 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
           </Animated.View>
         ) : null}
         <Text style={[type.kicker, { color: colors.marigold, textAlign: 'center' }]}>
-          <Text accessibilityLanguage="mi">Ngā mihi</Text> · thanks for your order
+          <Text accessibilityLanguage="mi">{t('greet.thanks')}</Text> · {t('order.thanks')}
         </Text>
         <Text style={s.number} accessibilityRole="header">
           {order.number}
@@ -145,31 +150,31 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
       </Animated.View>
 
       {cancelled ? (
-        <Banner kind="error">This order was cancelled.</Banner>
+        <Banner kind="error">{t('order.cancelled')}</Banner>
       ) : !paid ? (
-        <Banner kind="warn">Payment not confirmed yet. If you didn&apos;t finish paying, this order won&apos;t be made.</Banner>
+        <Banner kind="warn">{t('order.awaitingPayment')}</Banner>
       ) : status === 'ready' ? (
         <Animated.View entering={ZoomIn.springify().damping(14)}>
-          <Banner kind="success">Your order is ready — come grab it from the truck!</Banner>
+          <Banner kind="success">{t('order.ready')}</Banner>
         </Animated.View>
       ) : null}
 
       {paid && !cancelled ? <Progress status={status} /> : null}
 
       <View style={styles.card}>
-        <Text style={type.h2}>Pickup</Text>
+        <Text style={type.h2}>{t('order.pickup')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Clock color={colors.marigold} size={18} />
           <Text style={type.body}>
-            {order.pickup_slot ? `Ready around ${formatSlotTime(order.pickup_slot)}` : 'As soon as possible'}
+            {order.pickup_slot ? t('order.readyAround', { time: formatSlotTime(order.pickup_slot) }) : t('order.asap')}
           </Text>
         </View>
-        {order.phone ? <Text style={type.caption}>Contact: {order.phone}</Text> : null}
-        {order.notes ? <Text style={type.caption}>Notes: {order.notes}</Text> : null}
+        {order.phone ? <Text style={type.caption}>{t('order.contact', { phone: order.phone })}</Text> : null}
+        {order.notes ? <Text style={type.caption}>{t('order.notes', { notes: order.notes })}</Text> : null}
       </View>
 
       <View style={styles.card}>
-        <Text style={type.h2}>Items</Text>
+        <Text style={type.h2}>{t('order.items')}</Text>
         {order.items.map((it) => (
           <View key={it.id} style={{ flexDirection: 'row', gap: 10 }}>
             <Text style={[type.body, { flex: 1 }]}>
@@ -182,17 +187,17 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
             <Text style={type.body}>{formatNZD(it.line_total_cents)}</Text>
           </View>
         ))}
-        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+        <View style={{ height: 1, backgroundColor: c.border, marginVertical: 4 }} />
         <View style={styles.rowBetween}>
-          <Text style={type.h3}>Total</Text>
+          <Text style={type.h3}>{t('order.total')}</Text>
           <Text style={[type.h3, { fontFamily: font.display }]}>{formatNZD(order.total_cents)}</Text>
         </View>
       </View>
 
       <Button
-        title="Order more momos"
+        title={t('order.orderMore')}
         variant="outline"
-        icon={<ShoppingBag color={colors.indigo} size={18} />}
+        icon={<ShoppingBag color={c.text} size={18} />}
         onPress={() => router.navigate('/menu')}
       />
     </ScrollView>
@@ -201,6 +206,7 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
 
 /** Four-step tracker with an animated fill. */
 function Progress({ status }: { status: OrderStatus }) {
+  const { styles, type, colors: c } = useTheme();
   const index = statusStepIndex(status);
   const [trackWidth, setTrackWidth] = useState(0);
   const fill = useSharedValue(0);
@@ -214,7 +220,7 @@ function Progress({ status }: { status: OrderStatus }) {
       {/* The line runs between the first and last dot centres (36pt in from each edge), behind the dots. */}
       <View
         onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-        style={{ position: 'absolute', top: 18 + 15, left: 16 + 36, right: 16 + 36, height: 6, borderRadius: 3, backgroundColor: colors.border }}
+        style={{ position: 'absolute', top: 18 + 15, left: 16 + 36, right: 16 + 36, height: 6, borderRadius: 3, backgroundColor: c.border }}
       >
         <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: colors.tealeaf }, bar]} />
       </View>
@@ -228,14 +234,15 @@ function Progress({ status }: { status: OrderStatus }) {
               <View
                 style={[
                   s.stepDot,
+                  { backgroundColor: c.card, borderColor: c.border },
                   done && { backgroundColor: colors.tealeaf, borderColor: colors.tealeaf },
                   current && { backgroundColor: colors.marigold, borderColor: colors.marigold },
                 ]}
               >
-                <Icon color={done ? colors.white : current ? colors.indigo : colors.muted} size={16} />
+                <Icon color={done ? colors.white : current ? colors.indigo : c.muted} size={16} />
               </View>
               <Text
-                style={[type.caption, { textAlign: 'center', fontFamily: current ? font.bold : font.regular, color: current ? colors.indigo : colors.muted }]}
+                style={[type.caption, { textAlign: 'center', fontFamily: current ? font.bold : font.regular, color: current ? c.text : c.muted }]}
                 numberOfLines={2}
               >
                 {STATUS_LABEL[step]}

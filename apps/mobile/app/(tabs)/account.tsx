@@ -16,13 +16,15 @@ import {
 } from '@darjeeling/shared';
 import type { OrderSummary, ProfileRow, SelectedOption } from '@darjeeling/shared/types';
 import { supabase } from '@/lib/supabase';
-import { colors, font, radii, styles, tint, type } from '@/lib/theme';
+import { colors, font, radii, tint, useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { useOrderHistory } from '@/hooks/queries';
 import { useAuth } from '@/state/auth';
 import { useCart } from '@/state/cart';
 import { useToast } from '@/state/toast';
 import { Button } from '@/components/Button';
 import { PressableScale } from '@/components/PressableScale';
+import { PrefsSettings } from '@/components/PrefsSettings';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Banner, EmptyState, Loading, SectionTitle, StatusBadge } from '@/components/ui';
 
@@ -35,25 +37,23 @@ const dateFormat = new Intl.DateTimeFormat('en-NZ', {
 });
 
 export default function AccountScreen() {
+  const { styles } = useTheme();
+  const { t } = useT();
   const { user, loading, profile } = useAuth();
   const firstName = profile?.name?.trim().split(/\s+/)[0];
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader kicker="Kia ora" title={firstName ? `Kia ora, ${firstName}` : 'Your account'} />
+      <ScreenHeader kicker={t('greet.kiaora')} title={firstName ? `Kia ora, ${firstName}` : t('account.title')} />
       {loading ? (
         <Loading />
       ) : !user ? (
         <View style={{ padding: 16 }}>
           <EmptyState
-            art={
-              <View style={s.avatarEmpty}>
-                <UserRound color={colors.muted} size={30} />
-              </View>
-            }
-            title="Not signed in"
-            message="Sign in to see your orders, save your details and reorder in a tap."
-            action={<Button title="Sign in" variant="primary" onPress={() => router.push('/signin')} />}
+            art={<AvatarEmpty />}
+            title={t('account.notSignedIn')}
+            message={t('account.notSignedInBody')}
+            action={<Button title={t('acct.signIn')} variant="primary" onPress={() => router.push('/signin')} />}
           />
         </View>
       ) : (
@@ -63,7 +63,18 @@ export default function AccountScreen() {
   );
 }
 
+function AvatarEmpty() {
+  const { colors: c } = useTheme();
+  return (
+    <View style={s.avatarEmpty}>
+      <UserRound color={c.muted} size={30} />
+    </View>
+  );
+}
+
 function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null }) {
+  const { t } = useT();
+  const { colors: c } = useTheme();
   const { refreshProfile, signOut } = useAuth();
   const toast = useToast();
   const cart = useCart();
@@ -90,14 +101,9 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
       if (!order) throw new Error('Order not found');
       const items = menu.flatMap((c) => c.items);
       let added = 0;
-      let skipped = 0;
       for (const line of order.items) {
         const item = line.menu_item_id ? items.find((m) => m.id === line.menu_item_id) : undefined;
-        if (!item || !item.is_available) {
-          skipped += 1;
-          continue;
-        }
-        // Keep only choices that still exist, at today's prices.
+        if (!item || !item.is_available) continue;
         const choices = new Map(item.options.flatMap((o) => o.choices.map((c) => [c.id, c] as const)));
         const selected: SelectedOption[] = line.selected_options.flatMap((o) => {
           const choice = choices.get(o.choiceId);
@@ -107,16 +113,13 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
         added += 1;
       }
       if (added === 0) {
-        toast.show("Those items aren't available right now.", 'error');
+        toast.show(t('account.reorderError'), 'error');
       } else {
-        toast.show(
-          skipped > 0 ? `Added ${added} item${added === 1 ? '' : 's'} — ${skipped} no longer available.` : 'Ka pai! Added to your cart.',
-          'success',
-        );
+        toast.show(t('account.reordered'), 'success');
         router.navigate('/cart');
       }
     } catch {
-      toast.show("Couldn't reorder. Please try again.", 'error');
+      toast.show(t('account.reorderError'), 'error');
     } finally {
       setReordering(null);
     }
@@ -124,12 +127,12 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
 
   async function doSignOut() {
     await signOut().catch(() => {});
-    toast.show('Signed out — ka kite anō!', 'info');
+    toast.show(t('acct.signedOut'), 'info');
     router.replace('/');
   }
 
   function confirmDelete() {
-    Alert.alert('Delete account', 'This permanently deletes your account and order history. Continue?', [
+    Alert.alert(t('account.deleteAccount'), t('account.deleteConfirm'), [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -138,10 +141,10 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
           try {
             await deleteAccount(supabase);
             await signOut().catch(() => {});
-            toast.show('Your account has been deleted.', 'success');
+            toast.show(t('account.deleted'), 'success');
             router.replace('/');
           } catch {
-            toast.show("Couldn't delete your account. Please try again.", 'error');
+            toast.show(t('account.deleteError'), 'error');
           }
         },
       },
@@ -161,16 +164,19 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
     >
       <ProfileCard user={user} profile={profile} />
 
-      <SectionTitle kicker="Your orders" title="Order history" />
+      <SectionTitle kicker={t('nav.preferences')} title={t('account.appearance')} />
+      <PrefsSettings />
+
+      <SectionTitle kicker={t('acct.ordersKicker')} title={t('account.history')} />
       {orders.isLoading ? (
-        <Loading label="Loading your orders…" style={{ paddingVertical: 24 }} />
+        <Loading label={t('acct.loadingOrders')} style={{ paddingVertical: 24 }} />
       ) : orders.isError ? (
-        <Banner kind="error">We couldn&apos;t load your orders. Pull down to try again.</Banner>
+        <Banner kind="error">{t('acct.ordersError')}</Banner>
       ) : !orders.data || orders.data.length === 0 ? (
         <EmptyState
-          title="No orders yet"
-          message="Your orders will show up here."
-          action={<Button title="Browse the menu" variant="action" onPress={() => router.navigate('/menu')} />}
+          title={t('account.noOrders')}
+          message={t('acct.noOrdersBody')}
+          action={<Button title={t('acct.browseMenu')} variant="action" onPress={() => router.navigate('/menu')} />}
         />
       ) : (
         orders.data.map((o, i) => (
@@ -181,9 +187,9 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
       )}
 
       <View style={{ gap: 10, marginTop: 8 }}>
-        <Button title="Sign out" variant="outline" icon={<LogOut color={colors.indigo} size={18} />} onPress={doSignOut} />
+        <Button title={t('account.signOut')} variant="outline" icon={<LogOut color={c.text} size={18} />} onPress={doSignOut} />
         <Button
-          title="Delete account"
+          title={t('account.deleteAccount')}
           variant="ghost"
           icon={<Trash2 color={colors.achar} size={18} />}
           onPress={confirmDelete}
@@ -195,6 +201,8 @@ function SignedIn({ user, profile }: { user: User; profile: ProfileRow | null })
 }
 
 function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null }) {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const { refreshProfile } = useAuth();
   const toast = useToast();
   const [name, setName] = useState('');
@@ -203,7 +211,6 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
   const [error, setError] = useState<string | null>(null);
   const edited = useRef(false);
 
-  // Fill from the profile until the user starts typing (background refreshes never clobber edits).
   useEffect(() => {
     if (edited.current) return;
     setName(profile?.name ?? '');
@@ -222,7 +229,7 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
     setError(null);
     const parsed = profileInputSchema.safeParse({ name, phone });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.path[0] === 'phone' ? 'Enter a valid phone number.' : 'Names can be up to 80 characters.');
+      setError(parsed.error.issues[0]?.path[0] === 'phone' ? t('acct.phoneInvalid') : t('acct.nameInvalid'));
       return;
     }
     setSaving(true);
@@ -230,9 +237,9 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
       await updateProfile(supabase, user.id, parsed.data);
       edited.current = false;
       await refreshProfile();
-      toast.show('Profile saved.', 'success');
+      toast.show(t('account.saved'), 'success');
     } catch {
-      setError("Couldn't save your details. Please try again.");
+      setError(t('account.saveError'));
     } finally {
       setSaving(false);
     }
@@ -246,7 +253,7 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
         </View>
         <View style={{ flex: 1 }}>
           <Text style={type.h3} numberOfLines={1}>
-            {profile?.name || 'Your profile'}
+            {profile?.name || t('acct.profileFallback')}
           </Text>
           <Text style={type.caption} numberOfLines={1}>
             {user.email}
@@ -254,7 +261,7 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
         </View>
       </View>
       <View style={{ gap: 6 }}>
-        <Text style={type.label}>Name</Text>
+        <Text style={type.label}>{t('account.name')}</Text>
         <TextInput
           style={styles.input}
           value={name}
@@ -262,16 +269,16 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
             edited.current = true;
             setName(v);
           }}
-          placeholder="Your name"
-          placeholderTextColor={colors.disabled}
+          placeholder={t('acct.namePlaceholder')}
+          placeholderTextColor={c.disabled}
           autoComplete="name"
           textContentType="name"
           maxLength={80}
-          accessibilityLabel="Name"
+          accessibilityLabel={t('account.name')}
         />
       </View>
       <View style={{ gap: 6 }}>
-        <Text style={type.label}>Phone</Text>
+        <Text style={type.label}>{t('account.phone')}</Text>
         <TextInput
           style={styles.input}
           value={phone}
@@ -283,18 +290,18 @@ function ProfileCard({ user, profile }: { user: User; profile: ProfileRow | null
           autoComplete="tel"
           textContentType="telephoneNumber"
           placeholder="021 123 4567"
-          placeholderTextColor={colors.disabled}
+          placeholderTextColor={c.disabled}
           maxLength={20}
-          accessibilityLabel="Phone"
+          accessibilityLabel={t('account.phone')}
         />
-        <Text style={type.caption}>Used to prefill checkout so we can reach you about your order.</Text>
+        <Text style={type.caption}>{t('acct.phoneHint')}</Text>
       </View>
       {error ? (
         <Animated.View entering={FadeIn.duration(200)}>
           <Banner kind="error">{error}</Banner>
         </Animated.View>
       ) : null}
-      <Button title="Save details" variant="primary" loading={saving} disabled={!changed || saving} onPress={save} />
+      <Button title={t('acct.saveDetails')} variant="primary" loading={saving} disabled={!changed || saving} onPress={save} />
     </View>
   );
 }
@@ -310,6 +317,8 @@ function OrderRow({
   disabled: boolean;
   onReorder: () => void;
 }) {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const unpaid = !order.paid_at && order.status !== 'cancelled';
   return (
     <PressableScale
@@ -322,26 +331,26 @@ function OrderRow({
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[type.h3, { fontFamily: font.display }]}>{order.number}</Text>
           <Text style={type.caption}>
-            {dateFormat.format(new Date(order.created_at))} · {order.item_count} item{order.item_count === 1 ? '' : 's'} ·{' '}
+            {dateFormat.format(new Date(order.created_at))} · {t('account.itemsCount', { n: order.item_count })} ·{' '}
             {formatNZD(order.total_cents)}
           </Text>
         </View>
-        <ChevronRight color={colors.muted} size={20} />
+        <ChevronRight color={c.muted} size={20} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         {unpaid ? (
           <View style={s.unpaid}>
-            <Text style={s.unpaidText}>Payment not completed</Text>
+            <Text style={s.unpaidText}>{t('acct.unpaid')}</Text>
           </View>
         ) : (
           <StatusBadge status={order.status} />
         )}
         {!unpaid ? (
           <Button
-            title="Reorder"
+            title={t('account.reorder')}
             variant="soft"
             size="sm"
-            icon={<RotateCcw color={colors.indigo} size={15} />}
+            icon={<RotateCcw color={c.text} size={15} />}
             loading={reordering}
             disabled={disabled}
             onPress={onReorder}

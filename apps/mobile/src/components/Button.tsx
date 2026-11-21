@@ -1,23 +1,30 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { colors, font, radii, shadows } from '@/lib/theme';
+import { colors, font, radii, shadows, useTheme, type ThemeColors } from '@/lib/theme';
 import { haptics } from '@/lib/haptics';
 import { Spinner } from './Spinner';
 
 type Variant = 'primary' | 'action' | 'success' | 'danger' | 'outline' | 'soft' | 'glass' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
+type VariantStyle = { bg: string; fg: string; border?: string; ripple: string; shadow?: object };
 
-const VARIANT: Record<Variant, { bg: string; fg: string; border?: string; ripple: string; shadow?: object }> = {
-  primary: { bg: colors.indigo, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
-  action: { bg: colors.marigold, fg: colors.indigo, ripple: 'rgba(31,42,68,0.12)', shadow: shadows.action },
-  success: { bg: colors.tealeaf, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
-  danger: { bg: colors.achar, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
-  outline: { bg: colors.card, fg: colors.indigo, border: colors.border, ripple: 'rgba(31,42,68,0.08)' },
-  soft: { bg: 'rgba(31,42,68,0.06)', fg: colors.indigo, border: 'rgba(31,42,68,0.08)', ripple: 'rgba(31,42,68,0.08)' },
-  glass: { bg: 'rgba(255,255,255,0.12)', fg: colors.white, border: 'rgba(255,255,255,0.2)', ripple: 'rgba(255,255,255,0.15)' },
-  ghost: { bg: 'transparent', fg: colors.indigo, ripple: 'rgba(31,42,68,0.08)' },
-};
+/** Brand variants are fixed; the neutral ones (outline/soft/ghost) follow the theme. */
+function buildVariants(c: ThemeColors, dark: boolean): Record<Variant, VariantStyle> {
+  const softBg = dark ? 'rgba(255,255,255,0.08)' : 'rgba(31,42,68,0.06)';
+  const softBorder = dark ? 'rgba(255,255,255,0.14)' : 'rgba(31,42,68,0.08)';
+  const neutralRipple = dark ? 'rgba(255,255,255,0.1)' : 'rgba(31,42,68,0.08)';
+  return {
+    primary: { bg: colors.indigo, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
+    action: { bg: colors.marigold, fg: colors.indigo, ripple: 'rgba(31,42,68,0.12)', shadow: shadows.action },
+    success: { bg: colors.tealeaf, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
+    danger: { bg: colors.achar, fg: colors.white, ripple: 'rgba(255,255,255,0.18)' },
+    outline: { bg: c.card, fg: c.text, border: c.border, ripple: neutralRipple },
+    soft: { bg: softBg, fg: c.text, border: softBorder, ripple: neutralRipple },
+    glass: { bg: 'rgba(255,255,255,0.12)', fg: colors.white, border: 'rgba(255,255,255,0.2)', ripple: 'rgba(255,255,255,0.15)' },
+    ghost: { bg: 'transparent', fg: c.text, ripple: neutralRipple },
+  };
+}
 
 const SIZE: Record<Size, { minHeight: number; px: number; fontSize: number }> = {
   sm: { minHeight: 40, px: 16, fontSize: 14 },
@@ -54,7 +61,8 @@ export function Button({
   accessibilityLabel?: string;
   accessibilityHint?: string;
 }) {
-  const v = VARIANT[variant];
+  const { colors: c, mode } = useTheme();
+  const v = buildVariants(c, mode === 'dark')[variant];
   const s = SIZE[size];
   const inactive = Boolean(disabled || loading);
   const pressed = useSharedValue(0);
@@ -126,7 +134,8 @@ export function IconButton({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const v = VARIANT[variant];
+  const { colors: c, mode } = useTheme();
+  const v = buildVariants(c, mode === 'dark')[variant];
   const pressed = useSharedValue(0);
   const animated = useAnimatedStyle(() => ({
     transform: [{ scale: withSpring(pressed.value ? 0.9 : 1, { damping: 16, stiffness: 340 }) }],

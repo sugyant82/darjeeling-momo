@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { AlertCircle, CheckCircle2, Info, TriangleAlert } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2, Info, TriangleAlert, type LucideIcon } from 'lucide-react-native';
 import { STATUS_COLOR, STATUS_LABEL, type OrderStatus } from '@darjeeling/shared';
 import type { Tag } from '@darjeeling/shared/types';
-import { colors, flagColors, font, radii, styles, type } from '@/lib/theme';
+import { colors, flagColors, font, radii, useTheme } from '@/lib/theme';
 import { Button } from './Button';
 import { Koru } from './brand';
-import { Spinner } from './Spinner';
+import { MomoLoader } from './MomoLoader';
 
 /** The five prayer-flag colours as a thin divider. */
 export function FlagStripe({ height = 4 }: { height?: number }) {
@@ -27,6 +27,7 @@ const TAG_BG: Record<string, string> = {
 };
 
 export function TagBadge({ tag }: { tag: Tag | string }) {
+  const { styles } = useTheme();
   const bg = TAG_BG[tag] ?? colors.muted;
   const textColor = tag === 'bestseller' ? colors.indigo : colors.white;
   const label = tag === 'veg' ? 'Veg' : tag === 'spicy' ? 'Spicy' : 'Bestseller';
@@ -68,14 +69,15 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   );
 }
 
-/** Centered Google-style spinner with a label. Fades in after a beat so fast loads don't flash. */
+/** Centered spinning-momo loader with a label. Fades in after a beat so fast loads don't flash. */
 export function Loading({ label = 'Loading…', style }: { label?: string; style?: StyleProp<ViewStyle> }) {
+  const { type } = useTheme();
   return (
     <Animated.View
       entering={FadeIn.delay(150).duration(250)}
-      style={[{ paddingVertical: 48, alignItems: 'center', justifyContent: 'center', gap: 14 }, style]}
+      style={[{ paddingVertical: 48, alignItems: 'center', justifyContent: 'center', gap: 12 }, style]}
     >
-      <Spinner size={40} accessibilityLabel={label} />
+      <MomoLoader size={72} />
       <Text style={type.label}>{label}</Text>
     </Animated.View>
   );
@@ -83,6 +85,7 @@ export function Loading({ label = 'Loading…', style }: { label?: string; style
 
 /** Full-screen loading state. */
 export function LoadingScreen({ label }: { label?: string }) {
+  const { styles } = useTheme();
   return (
     <View style={[styles.screen, { justifyContent: 'center' }]}>
       <Loading label={label} />
@@ -101,17 +104,19 @@ export function EmptyState({
   action?: ReactNode;
   art?: ReactNode;
 }) {
+  const { styles, type, colors: c } = useTheme();
   return (
     <Animated.View entering={FadeIn.duration(300)} style={[styles.card, { alignItems: 'center', paddingVertical: 32, gap: 10 }]}>
       {art ?? <Koru color={colors.marigold} size={44} />}
       <Text style={[type.h2, { textAlign: 'center' }]}>{title}</Text>
-      {message ? <Text style={[type.body, { textAlign: 'center', color: colors.muted }]}>{message}</Text> : null}
+      {message ? <Text style={[type.body, { textAlign: 'center', color: c.muted }]}>{message}</Text> : null}
       {action ? <View style={{ marginTop: 8, alignSelf: 'stretch' }}>{action}</View> : null}
     </Animated.View>
   );
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { styles, type } = useTheme();
   return (
     <Animated.View entering={FadeIn.duration(250)} style={[styles.card, { alignItems: 'center', paddingVertical: 28, gap: 12 }]}>
       <AlertCircle color={colors.achar} size={32} />
@@ -121,23 +126,25 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-const BANNER = {
-  info: { bg: '#EEF1F6', fg: colors.indigo, Icon: Info },
-  warn: { bg: '#FCEFD6', fg: colors.indigo, Icon: TriangleAlert },
-  error: { bg: '#F7E0DC', fg: colors.achar, Icon: AlertCircle },
-  success: { bg: '#E2EFE6', fg: colors.tealeaf, Icon: CheckCircle2 },
-} as const;
+const BANNER_ICON: Record<'info' | 'warn' | 'error' | 'success', LucideIcon> = {
+  info: Info,
+  warn: TriangleAlert,
+  error: AlertCircle,
+  success: CheckCircle2,
+};
 
 export function Banner({
   kind = 'info',
   children,
   style,
 }: {
-  kind?: keyof typeof BANNER;
+  kind?: 'info' | 'warn' | 'error' | 'success';
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { bg, fg, Icon } = BANNER[kind];
+  const { styles, banner } = useTheme();
+  const { bg, fg } = banner[kind];
+  const Icon = BANNER_ICON[kind];
   return (
     <View style={[styles.banner, { backgroundColor: bg, flexDirection: 'row', gap: 10, alignItems: 'center' }, style]}>
       <Icon color={fg} size={18} />
@@ -148,6 +155,7 @@ export function Banner({
 
 /** Kicker + title pair used for sections inside screens. */
 export function SectionTitle({ kicker, title, right }: { kicker?: ReactNode; title: string; right?: ReactNode }) {
+  const { type } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>

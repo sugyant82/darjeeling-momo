@@ -13,7 +13,8 @@ import { router, useScrollToTop } from 'expo-router';
 import { ChevronRight, Plus, ShoppingBag } from 'lucide-react-native';
 import { formatNZD } from '@darjeeling/shared';
 import type { MenuItem } from '@darjeeling/shared/types';
-import { colors, font, radii, shadows, styles, type } from '@/lib/theme';
+import { colors, font, radii, shadows, useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { haptics } from '@/lib/haptics';
 import { useMenu } from '@/hooks/queries';
 import { useCart } from '@/state/cart';
@@ -25,6 +26,8 @@ import { EmptyState, ErrorState, Loading, TagBadge } from '@/components/ui';
 type Section = { key: string; title: string; data: MenuItem[] };
 
 export default function MenuScreen() {
+  const { styles, type } = useTheme();
+  const { t } = useT();
   const { data: menu, isLoading, isError, refetch, isRefetching } = useMenu();
   const { count, totals } = useCart();
   const listRef = useRef<SectionList<MenuItem, Section>>(null);
@@ -62,16 +65,16 @@ export default function MenuScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader kicker="Rārangi kai" title="Menu" />
+      <ScreenHeader title={t('menu.title')} />
       {isLoading ? (
-        <Loading label="Loading the menu…" />
+        <Loading label={t('menu.loading')} />
       ) : isError ? (
         <View style={{ padding: 16 }}>
-          <ErrorState message="We couldn't load the menu." onRetry={() => refetch()} />
+          <ErrorState message={t('menu.loadError')} onRetry={() => refetch()} />
         </View>
       ) : sections.length === 0 ? (
         <View style={{ padding: 16 }}>
-          <EmptyState title="No items yet" message="The menu is being set up. Check back soon." />
+          <EmptyState title={t('menu.emptyTitle')} message={t('menu.emptyBody')} />
         </View>
       ) : (
         <>
@@ -85,9 +88,7 @@ export default function MenuScreen() {
                 <Text style={type.h2} accessibilityRole="header">
                   {section.title}
                 </Text>
-                <Text style={type.caption}>
-                  {section.data.length} item{section.data.length === 1 ? '' : 's'}
-                </Text>
+                <Text style={type.caption}>{t('account.itemsCount', { n: section.data.length })}</Text>
               </View>
             )}
             renderItem={({ item, index }) => <MenuRow item={item} index={index} />}
@@ -123,6 +124,7 @@ function CategoryChips({
   active: number;
   onPress: (index: number) => void;
 }) {
+  const { colors: c } = useTheme();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const offsets = useRef<number[]>([]);
   // Keep the active chip in view as the list scrolls.
@@ -131,7 +133,7 @@ function CategoryChips({
     if (x !== undefined) scrollRef.current?.scrollTo({ x: Math.max(0, x - 16), animated: true });
   }, [active]);
   return (
-    <View style={s.chipBar}>
+    <View style={[s.chipBar, { backgroundColor: c.bg, borderBottomColor: c.border }]}>
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -149,9 +151,9 @@ function CategoryChips({
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 accessibilityLabel={section.title}
-                style={[s.chip, selected && s.chipActive]}
+                style={[s.chip, { backgroundColor: c.card, borderColor: c.border }, selected && s.chipActive]}
               >
-                <Text style={[s.chipText, selected && { color: colors.cream }]}>{section.title}</Text>
+                <Text style={[s.chipText, { color: selected ? colors.cream : c.text }]}>{section.title}</Text>
               </PressableScale>
             </View>
           );
@@ -162,6 +164,8 @@ function CategoryChips({
 }
 
 function MenuRow({ item, index }: { item: MenuItem; index: number }) {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const soldOut = !item.is_available;
   return (
     <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 45).duration(380)}>
@@ -195,10 +199,10 @@ function MenuRow({ item, index }: { item: MenuItem; index: number }) {
             <FoodImage url={item.image_url} size={104} radius={18} />
             {soldOut ? (
               <View style={s.soldOut}>
-                <Text style={s.soldOutText}>Sold out</Text>
+                <Text style={s.soldOutText}>{t('card.soldOut')}</Text>
               </View>
             ) : (
-              <View style={s.addBadge}>
+              <View style={[s.addBadge, { borderColor: c.card }]}>
                 <Plus color={colors.indigo} size={20} strokeWidth={2.6} />
               </View>
             )}
@@ -211,6 +215,7 @@ function MenuRow({ item, index }: { item: MenuItem; index: number }) {
 
 /** Floating summary bar shown while the cart has items. */
 function ViewCartBar({ count, totalCents }: { count: number; totalCents: number }) {
+  const { t } = useT();
   // This screen sits above the tab bar (which handles the bottom inset), so a fixed gap is enough.
   return (
     <Animated.View
@@ -230,7 +235,7 @@ function ViewCartBar({ count, totalCents }: { count: number; totalCents: number 
             <ShoppingBag color={colors.indigo} size={18} />
             <Text style={{ fontFamily: font.bold, color: colors.indigo, fontSize: 14 }}>{count}</Text>
           </View>
-          <Text style={{ flex: 1, fontFamily: font.bold, color: colors.white, fontSize: 16 }}>View cart</Text>
+          <Text style={{ flex: 1, fontFamily: font.bold, color: colors.white, fontSize: 16 }}>{t('menu.viewCart')}</Text>
           <Text style={{ fontFamily: font.bold, color: colors.white, fontSize: 16 }}>{formatNZD(totalCents)}</Text>
           <ChevronRight color={colors.white} size={20} />
         </View>

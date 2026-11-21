@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Minus, Plus, X } from 'lucide-react-native';
 import { formatNZD, unitPriceCents } from '@darjeeling/shared';
 import type { ItemOption, MenuItem, SelectedOption } from '@darjeeling/shared/types';
-import { colors, font, radii, shadows, styles, tint, type } from '@/lib/theme';
+import { colors, font, radii, shadows, tint, useTheme, type ThemeColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { haptics } from '@/lib/haptics';
 import { useMenuItem } from '@/hooks/queries';
 import { MAX_LINE_QTY, useCart } from '@/state/cart';
@@ -30,7 +31,7 @@ function defaultSelection(options: ItemOption[]): Selection {
 function optionProblem(opt: ItemOption, count: number): string | null {
   const min = Math.max(opt.required ? 1 : 0, opt.min_select);
   if (opt.required && count < min) return opt.name;
-  if (!opt.required && count > 0 && count < min) return `${opt.name} (at least ${min})`;
+  if (!opt.required && count > 0 && count < min) return `${opt.name} (${min})`;
   return null;
 }
 
@@ -40,6 +41,8 @@ function close() {
 }
 
 export default function ItemScreen() {
+  const { styles, colors: c } = useTheme();
+  const { t } = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: item, isLoading, isError, refetch } = useMenuItem(id);
 
@@ -47,18 +50,18 @@ export default function ItemScreen() {
   return (
     <View style={[styles.screen, { paddingTop: 12 }]}>
       <View style={{ alignItems: 'flex-end', paddingHorizontal: 16 }}>
-        <IconButton icon={<X color={colors.indigo} size={22} />} onPress={close} accessibilityLabel="Close" />
+        <IconButton icon={<X color={c.text} size={22} />} onPress={close} accessibilityLabel={t('sheet.close')} />
       </View>
       <View style={{ padding: 16 }}>
         {isLoading ? (
-          <Loading label="Loading…" />
+          <Loading label={t('ui.loading')} />
         ) : isError ? (
-          <ErrorState message="We couldn't load this item." onRetry={() => refetch()} />
+          <ErrorState message={t('item.loadError')} onRetry={() => refetch()} />
         ) : (
           <EmptyState
-            title="Item not found"
-            message="It may have been taken off the menu."
-            action={<Button title="Back to the menu" variant="action" onPress={close} />}
+            title={t('item.notFound')}
+            message={t('item.notFoundBody')}
+            action={<Button title={t('cart.browseMenu')} variant="action" onPress={close} />}
           />
         )}
       </View>
@@ -67,6 +70,9 @@ export default function ItemScreen() {
 }
 
 function ItemDetails({ item }: { item: MenuItem }) {
+  const { styles, type, colors: c, mode } = useTheme();
+  const { t } = useT();
+  const s = useMemo(() => makeStyles(c, mode === 'dark'), [c, mode]);
   const insets = useSafeAreaInsets();
   const cart = useCart();
   const toast = useToast();
@@ -108,7 +114,6 @@ function ItemDetails({ item }: { item: MenuItem }) {
       const current = prev[opt.id] ?? [];
       const has = current.includes(choiceId);
       if (opt.max_select <= 1) {
-        // Optional single-choice options can be cleared by tapping the selected choice again.
         if (has && !opt.required) return { ...prev, [opt.id]: [] };
         return { ...prev, [opt.id]: [choiceId] };
       }
@@ -127,11 +132,10 @@ function ItemDetails({ item }: { item: MenuItem }) {
     setError(null);
     try {
       await cart.addItem(item, selectedOptions, quantity);
-      toast.show(`Ka pai! ${quantity} × ${item.name} added`, 'success');
+      toast.show(t('sheet.added', { n: quantity, name: item.name }), 'success');
       close();
     } catch {
-      // Shown inline: a toast would be hidden behind this modal on iOS.
-      setError("Couldn't add that to your cart. Check your connection and try again.");
+      setError(t('sheet.addError'));
       haptics.error();
     } finally {
       setAdding(false);
@@ -147,10 +151,10 @@ function ItemDetails({ item }: { item: MenuItem }) {
           <FoodImage url={item.image_url} size={{ width: '100%', height: 260 }} radius={0} />
           <View style={{ position: 'absolute', top: closeTop, right: 16 }}>
             <IconButton
-              icon={<X color={colors.indigo} size={22} />}
+              icon={<X color={c.text} size={22} />}
               variant="outline"
               onPress={close}
-              accessibilityLabel="Close"
+              accessibilityLabel={t('sheet.close')}
               style={shadows.float}
             />
           </View>
@@ -160,30 +164,34 @@ function ItemDetails({ item }: { item: MenuItem }) {
           <Animated.View entering={FadeInDown.duration(350)} style={{ gap: 8 }}>
             <Text style={type.h1}>{item.name}</Text>
             <Text style={[type.bodyBold, { fontSize: 18 }]}>{formatNZD(item.price_cents)}</Text>
-            {item.description ? <Text style={[type.body, { color: colors.muted }]}>{item.description}</Text> : null}
+            {item.description ? <Text style={[type.body, { color: c.muted }]}>{item.description}</Text> : null}
             {item.tags.length > 0 ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
-                {item.tags.map((t) => (
-                  <TagBadge key={t} tag={t} />
+                {item.tags.map((tg) => (
+                  <TagBadge key={tg} tag={tg} />
                 ))}
               </View>
             ) : null}
           </Animated.View>
 
-          {soldOut ? <Banner kind="warn">Sold out right now — check back soon.</Banner> : null}
+          {soldOut ? <Banner kind="warn">{t('sheet.soldOutNote')}</Banner> : null}
 
           {item.options.map((opt, i) => (
             <Animated.View key={opt.id} entering={FadeInDown.delay(80 + i * 60).duration(350)} style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[type.h3, { flex: 1 }]}>{opt.name}</Text>
                 <View style={[s.pill, opt.required ? s.pillRequired : s.pillOptional]}>
-                  <Text style={[s.pillText, { color: opt.required ? colors.achar : colors.muted }]}>
-                    {opt.required ? 'Required' : 'Optional'}
+                  <Text style={[s.pillText, { color: opt.required ? colors.achar : c.muted }]}>
+                    {opt.required ? t('sheet.required') : t('sheet.optional')}
                   </Text>
                 </View>
               </View>
               <Text style={[type.caption, { marginTop: -6 }]}>
-                {opt.max_select > 1 ? `Choose up to ${opt.max_select}` : opt.required ? 'Choose 1' : 'Choose 1 (optional)'}
+                {opt.max_select > 1
+                  ? t('sheet.chooseUpTo', { n: opt.max_select })
+                  : opt.required
+                    ? t('sheet.choose1')
+                    : t('sheet.choose1opt')}
               </Text>
               {opt.choices.map((choice) => {
                 const checked = (selection[opt.id] ?? []).includes(choice.id);
@@ -202,11 +210,7 @@ function ItemDetails({ item }: { item: MenuItem }) {
                     <View style={[multi ? s.box : s.radio, checked && s.indicatorOn]}>
                       {checked ? (
                         <Animated.View entering={ZoomIn.springify().damping(14)}>
-                          {multi ? (
-                            <Check color={colors.indigo} size={14} strokeWidth={3} />
-                          ) : (
-                            <View style={s.radioDot} />
-                          )}
+                          {multi ? <Check color={colors.indigo} size={14} strokeWidth={3} /> : <View style={s.radioDot} />}
                         </Animated.View>
                       ) : null}
                     </View>
@@ -224,7 +228,7 @@ function ItemDetails({ item }: { item: MenuItem }) {
           ))}
 
           <View style={[styles.rowBetween, { marginTop: 4 }]}>
-            <Text style={type.h3}>Quantity</Text>
+            <Text style={type.h3}>{t('sheet.quantity')}</Text>
             <Stepper value={quantity} onChange={setQuantity} disabled={soldOut} />
           </View>
         </View>
@@ -236,10 +240,10 @@ function ItemDetails({ item }: { item: MenuItem }) {
             <Banner kind="error">{error}</Banner>
           </Animated.View>
         ) : problems.length > 0 && !soldOut ? (
-          <Text style={[type.label, { textAlign: 'center' }]}>Please choose: {problems.join(', ')}</Text>
+          <Text style={[type.label, { textAlign: 'center' }]}>{t('sheet.pleaseChoose', { names: problems.join(', ') })}</Text>
         ) : null}
         <Button
-          title={soldOut ? 'Sold out' : `Add ${quantity} to order · ${formatNZD(unit * quantity)}`}
+          title={soldOut ? t('card.soldOut') : t('sheet.add', { n: quantity, price: formatNZD(unit * quantity) })}
           variant="action"
           size="lg"
           loading={adding}
@@ -253,24 +257,31 @@ function ItemDetails({ item }: { item: MenuItem }) {
 }
 
 function Stepper({ value, onChange, disabled }: { value: number; onChange: (n: number) => void; disabled?: boolean }) {
+  const { colors: c } = useTheme();
+  const { t } = useT();
   return (
-    <View style={s.stepper}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <IconButton
-        icon={<Minus color={colors.indigo} size={18} />}
+        icon={<Minus color={c.text} size={18} />}
         onPress={() => onChange(Math.max(1, value - 1))}
         disabled={disabled || value <= 1}
-        accessibilityLabel="Decrease quantity"
+        accessibilityLabel={t('sheet.decrease')}
         size={40}
         variant="outline"
       />
-      <Animated.Text key={value} entering={FadeIn.duration(160)} style={s.stepperValue} accessibilityLiveRegion="polite">
+      <Animated.Text
+        key={value}
+        entering={FadeIn.duration(160)}
+        style={{ fontFamily: font.display, fontSize: 22, minWidth: 28, textAlign: 'center', color: c.text }}
+        accessibilityLiveRegion="polite"
+      >
         {value}
       </Animated.Text>
       <IconButton
-        icon={<Plus color={colors.indigo} size={18} />}
+        icon={<Plus color={c.text} size={18} />}
         onPress={() => onChange(Math.min(MAX_LINE_QTY, value + 1))}
         disabled={disabled || value >= MAX_LINE_QTY}
-        accessibilityLabel="Increase quantity"
+        accessibilityLabel={t('sheet.increase')}
         size={40}
         variant="outline"
       />
@@ -278,61 +289,61 @@ function Stepper({ value, onChange, disabled }: { value: number; onChange: (n: n
   );
 }
 
-const s = StyleSheet.create({
-  sheet: {
-    marginTop: -24,
-    borderTopLeftRadius: radii.xl,
-    borderTopRightRadius: radii.xl,
-    backgroundColor: colors.cream,
-    padding: 20,
-    gap: 22,
-  },
-  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radii.pill },
-  pillRequired: { backgroundColor: '#F7E0DC' },
-  pillOptional: { backgroundColor: tint.indigoFaint },
-  pillText: { fontFamily: font.bold, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 54,
-    paddingHorizontal: 14,
-    borderRadius: radii.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-    overflow: 'hidden',
-  },
-  choiceOn: { borderColor: colors.marigold, backgroundColor: tint.selected },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: colors.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  box: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: colors.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  indicatorOn: { borderColor: colors.marigold, backgroundColor: colors.marigold },
-  radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.indigo },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  stepperValue: { fontFamily: font.display, fontSize: 22, minWidth: 28, textAlign: 'center', color: colors.indigo },
-  bar: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 10,
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    ...shadows.bar,
-  },
-});
+function makeStyles(c: ThemeColors, dark: boolean) {
+  return StyleSheet.create({
+    sheet: {
+      marginTop: -24,
+      borderTopLeftRadius: radii.xl,
+      borderTopRightRadius: radii.xl,
+      backgroundColor: c.bg,
+      padding: 20,
+      gap: 22,
+    },
+    pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radii.pill },
+    pillRequired: { backgroundColor: dark ? 'rgba(194,65,45,0.2)' : '#F7E0DC' },
+    pillOptional: { backgroundColor: dark ? 'rgba(255,255,255,0.06)' : tint.indigoFaint },
+    pillText: { fontFamily: font.bold, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' },
+    choice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      minHeight: 54,
+      paddingHorizontal: 14,
+      borderRadius: radii.lg,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      backgroundColor: c.card,
+      overflow: 'hidden',
+    },
+    choiceOn: { borderColor: colors.marigold, backgroundColor: dark ? 'rgba(232,163,61,0.14)' : tint.selected },
+    radio: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      borderWidth: 2,
+      borderColor: c.muted,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    box: {
+      width: 22,
+      height: 22,
+      borderRadius: 7,
+      borderWidth: 2,
+      borderColor: c.muted,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    indicatorOn: { borderColor: colors.marigold, backgroundColor: colors.marigold },
+    radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.indigo },
+    bar: {
+      paddingHorizontal: 16,
+      paddingTop: 12,
+      gap: 10,
+      backgroundColor: c.card,
+      borderTopWidth: 1,
+      borderTopColor: c.border,
+      ...shadows.bar,
+    },
+  });
+}

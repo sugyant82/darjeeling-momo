@@ -5,6 +5,8 @@ import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@
 import { AuthProvider } from '@/state/auth';
 import { CartProvider } from '@/state/cart';
 import { ToastProvider } from '@/state/toast';
+import { PrefsProvider } from '@/state/prefs';
+import { ThemeProvider } from '@/lib/theme';
 
 // React Query doesn't know about app focus or connectivity in React Native; wire both so data
 // refreshes when the app comes back to the foreground or the device reconnects.
@@ -29,12 +31,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
   return (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <AuthProvider>
-          <CartProvider>{children}</CartProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </QueryClientProvider>
+    <PrefsProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <ToastProvider>
+            <AuthProvider>
+              <CartProvider>{children}</CartProvider>
+            </AuthProvider>
+          </ToastProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </PrefsProvider>
   );
 }

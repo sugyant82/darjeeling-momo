@@ -5,7 +5,8 @@ import { router, useScrollToTop } from 'expo-router';
 import { ArrowRight, Minus, Plus, Trash2 } from 'lucide-react-native';
 import { formatNZD } from '@darjeeling/shared';
 import type { CartLine } from '@darjeeling/shared/types';
-import { colors, font, radii, shadows, styles, type } from '@/lib/theme';
+import { colors, font, radii, shadows, useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { useAuth } from '@/state/auth';
 import { MAX_LINE_QTY, useCart } from '@/state/cart';
 import { useToast } from '@/state/toast';
@@ -16,6 +17,8 @@ import { LogoMark } from '@/components/brand';
 import { EmptyState, Loading } from '@/components/ui';
 
 export default function CartScreen() {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const cart = useCart();
   const { user } = useAuth();
   const toast = useToast();
@@ -23,7 +26,7 @@ export default function CartScreen() {
   useScrollToTop(scrollRef);
   const [refreshing, setRefreshing] = useState(false);
 
-  const report = () => toast.show("Couldn't update your cart. Check your connection and try again.", 'error');
+  const report = () => toast.show(t('cart.updateError'), 'error');
 
   async function onRefresh() {
     setRefreshing(true);
@@ -33,25 +36,18 @@ export default function CartScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader
-        kicker={
-          <>
-            <Text accessibilityLanguage="mi">Tō kete</Text> · your basket
-          </>
-        }
-        title="Your cart"
-      />
+      <ScreenHeader title={t('cart.title')} />
       {cart.loading ? (
-        <Loading label="Loading your cart…" />
+        <Loading label={t('cart.loading')} />
       ) : cart.lines.length === 0 ? (
         <View style={{ padding: 16 }}>
           <EmptyState
             art={<LogoMark height={64} />}
-            title="Your kete is empty"
-            message="Add some momos to get started."
+            title={t('cart.emptyTitle')}
+            message={t('cart.emptyBody')}
             action={
               <Button
-                title="Browse the menu"
+                title={t('cart.browseMenu')}
                 variant="action"
                 iconRight={<ArrowRight color={colors.indigo} size={18} />}
                 onPress={() => router.navigate('/menu')}
@@ -86,20 +82,20 @@ export default function CartScreen() {
             ))}
 
             <Animated.View layout={LinearTransition.springify().damping(18)} style={styles.card}>
-              <Row label="Subtotal (excl. GST)" value={formatNZD(cart.totals.subtotalCents)} />
-              <Row label="GST (15%)" value={formatNZD(cart.totals.gstCents)} />
-              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+              <Row label={t('cart.subtotal')} value={formatNZD(cart.totals.subtotalCents)} />
+              <Row label={t('cart.gst')} value={formatNZD(cart.totals.gstCents)} />
+              <View style={{ height: 1, backgroundColor: c.border, marginVertical: 4 }} />
               <View style={styles.rowBetween}>
-                <Text style={type.h3}>Total</Text>
+                <Text style={type.h3}>{t('cart.total')}</Text>
                 <Text style={[type.h3, { fontFamily: font.display }]}>{formatNZD(cart.totals.totalCents)}</Text>
               </View>
-              <Text style={type.caption}>Prices include GST. Pickup only.</Text>
+              <Text style={type.caption}>{t('cart.gstNote')}</Text>
             </Animated.View>
           </ScrollView>
 
-          <View style={s.bar}>
+          <View style={[s.bar, { backgroundColor: c.card, borderTopColor: c.border }]}>
             <Button
-              title={`Checkout · ${formatNZD(cart.totals.totalCents)}`}
+              title={`${t('cart.checkout')} · ${formatNZD(cart.totals.totalCents)}`}
               variant="primary"
               size="lg"
               iconRight={<ArrowRight color={colors.white} size={20} />}
@@ -121,6 +117,8 @@ function LineCard({
   onChange: (quantity: number) => void;
   onRemove: () => void;
 }) {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const options = line.selectedOptions.map((o) => o.choiceLabel).join(' · ');
   return (
     <View style={[styles.card, { flexDirection: 'row', gap: 12, padding: 12 }]}>
@@ -137,14 +135,14 @@ function LineCard({
             {options}
           </Text>
         ) : null}
-        <Text style={type.caption}>{formatNZD(line.unitPriceCents)} each</Text>
+        <Text style={type.caption}>{t('cart.each', { price: formatNZD(line.unitPriceCents) })}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-          <View style={s.stepper}>
+          <View style={[s.stepper, { borderColor: c.border, backgroundColor: c.card }]}>
             {line.quantity > 1 ? (
               <IconButton
-                icon={<Minus color={colors.indigo} size={16} />}
+                icon={<Minus color={c.text} size={16} />}
                 onPress={() => onChange(line.quantity - 1)}
-                accessibilityLabel={`Decrease ${line.name}`}
+                accessibilityLabel={t('cart.decrease', { name: line.name })}
                 size={36}
                 variant="ghost"
               />
@@ -152,19 +150,24 @@ function LineCard({
               <IconButton
                 icon={<Trash2 color={colors.achar} size={16} />}
                 onPress={onRemove}
-                accessibilityLabel={`Remove ${line.name}`}
+                accessibilityLabel={t('cart.remove', { name: line.name })}
                 size={36}
                 variant="ghost"
               />
             )}
-            <Animated.Text key={line.quantity} entering={FadeIn.duration(150)} style={s.qty} accessibilityLabel={`Quantity ${line.quantity}`}>
+            <Animated.Text
+              key={line.quantity}
+              entering={FadeIn.duration(150)}
+              style={[s.qty, { color: c.text }]}
+              accessibilityLabel={`Quantity ${line.quantity}`}
+            >
               {line.quantity}
             </Animated.Text>
             <IconButton
-              icon={<Plus color={colors.indigo} size={16} />}
+              icon={<Plus color={c.text} size={16} />}
               onPress={() => onChange(line.quantity + 1)}
               disabled={line.quantity >= MAX_LINE_QTY}
-              accessibilityLabel={`Increase ${line.name}`}
+              accessibilityLabel={t('cart.increase', { name: line.name })}
               size={36}
               variant="ghost"
             />
@@ -174,7 +177,7 @@ function LineCard({
             <IconButton
               icon={<Trash2 color={colors.achar} size={18} />}
               onPress={onRemove}
-              accessibilityLabel={`Remove ${line.name}`}
+              accessibilityLabel={t('cart.remove', { name: line.name })}
               size={40}
               variant="ghost"
             />
@@ -186,6 +189,7 @@ function LineCard({
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const { styles, type } = useTheme();
   return (
     <View style={styles.rowBetween}>
       <Text style={type.label}>{label}</Text>
@@ -200,18 +204,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
     paddingHorizontal: 2,
   },
-  qty: { fontFamily: font.bold, fontSize: 16, minWidth: 26, textAlign: 'center', color: colors.indigo },
+  qty: { fontFamily: font.bold, fontSize: 16, minWidth: 26, textAlign: 'center' },
   bar: {
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: colors.card,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     ...shadows.bar,
   },
 });

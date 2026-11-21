@@ -36,9 +36,10 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react-native';
-import { brand, formatNZD, isOpenNow, zonedWallTimeToUtc } from '@darjeeling/shared';
+import { formatNZD, isOpenNow, zonedWallTimeToUtc } from '@darjeeling/shared';
 import type { LocationScheduleRow, MenuItem } from '@darjeeling/shared/types';
-import { colors, font, MAX_CONTENT_WIDTH, radii, shadows, styles, tint, type } from '@/lib/theme';
+import { colors, font, MAX_CONTENT_WIDTH, radii, shadows, tint, useTheme } from '@/lib/theme';
+import { useT, useVenue, type MsgKey } from '@/lib/i18n';
 import { appName } from '@/lib/env';
 import { useMenu, useTodaySchedule } from '@/hooks/queries';
 import { useNow } from '@/hooks/use-now';
@@ -48,13 +49,16 @@ import { BrandLockup, Koru, PrayerFlags, Tagline } from '@/components/brand';
 import { Button } from '@/components/Button';
 import { FoodImage } from '@/components/FoodImage';
 import { KoruBackground } from '@/components/KoruBackground';
+import { MomoLoader } from '@/components/MomoLoader';
 import { PressableScale } from '@/components/PressableScale';
-import { Spinner } from '@/components/Spinner';
 import { FlagStripe, SectionTitle, TagBadge } from '@/components/ui';
 
 const PAD = 16;
 
 export default function HomeScreen() {
+  const { styles } = useTheme();
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   const intro = useIntroDelay();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, MAX_CONTENT_WIDTH);
@@ -95,14 +99,7 @@ export default function HomeScreen() {
         />
         <Marquee />
         <View style={{ gap: 14 }} onLayout={(e) => (todayY.current = e.nativeEvent.layout.y)}>
-          <SectionTitle
-            kicker={
-              <>
-                <Text accessibilityLanguage="mi">Haere mai ki te kai</Text> · come and eat
-              </>
-            }
-            title="Find the truck"
-          />
+          <SectionTitle kicker={t('home.comeEat')} title={t('home.findTruckTitle', { venue })} />
           <TodayCard query={schedule} />
           <OrderAheadCard />
         </View>
@@ -129,7 +126,11 @@ function HomeHeader() {
 }
 
 function Hero({ intro, width, onFindTruck }: { intro: number; width: number; onFindTruck: () => void }) {
+  const { colors: c, mode } = useTheme();
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   const { profile } = useAuth();
+  const dark = mode === 'dark';
   const firstName = profile?.name?.trim().split(/\s+/)[0];
   const inner = width - 40;
   const lockupSize = Math.max(44, Math.min(78, inner / 4.25));
@@ -137,46 +138,56 @@ function Hero({ intro, width, onFindTruck }: { intro: number; width: number; onF
   const enter = (i: number) => FadeInUp.delay(intro + i * 90).duration(650).easing(Easing.out(Easing.cubic));
 
   return (
-    <View style={[s.hero, { paddingTop: flagsHeight + 22 }]}>
-      <LinearGradient colors={['#FFFFFF', '#FFFDF8', tint.pageEdge]} style={StyleSheet.absoluteFill} />
-      <KoruBackground tone="indigo" opacity={0.055} />
+    <View style={[s.hero, { borderColor: c.border, paddingTop: flagsHeight + 22 }]}>
+      <LinearGradient
+        colors={dark ? ['#1D2740', '#161D2D', '#11151F'] : ['#FFFFFF', '#FFFDF8', tint.pageEdge]}
+        style={StyleSheet.absoluteFill}
+      />
+      <KoruBackground tone="indigo" opacity={dark ? 0.12 : 0.055} />
       <FloatingKoru side="left" />
       <FloatingKoru side="right" />
       <View style={{ position: 'absolute', top: 0, left: 0 }}>
         <PrayerFlags variant="light" width={width} mode="sway" />
       </View>
 
-      <Animated.View entering={enter(0)} style={s.eyebrow}>
+      <Animated.View
+        entering={enter(0)}
+        style={[s.eyebrow, { backgroundColor: dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.85)', borderColor: c.border }]}
+      >
         <View style={s.eyebrowDot} />
-        <Text style={s.eyebrowText}>
-          <Text accessibilityLanguage="mi">Kia ora{firstName ? `, ${firstName}` : ''}</Text> · <Text accessibilityLanguage="mi">Nau mai, haere mai</Text>
+        <Text style={[s.eyebrowText, { color: c.text }]}>
+          <Text accessibilityLanguage="mi">
+            {t('greet.kiaora')}
+            {firstName ? `, ${firstName}` : ''}
+          </Text>{' '}
+          · <Text accessibilityLanguage="mi">{t('greet.welcome')}</Text>
         </Text>
       </Animated.View>
 
       <Animated.View entering={enter(1)} style={{ marginTop: 18, marginBottom: 6 }}>
-        <BrandLockup variant="light" size={lockupSize} />
+        <BrandLockup variant={dark ? 'navy' : 'light'} size={lockupSize} />
       </Animated.View>
 
       <Animated.View entering={enter(2)} style={{ marginTop: 10 }}>
-        <Tagline text={brand.tagline} style={s.tagline} />
+        <Tagline text={t('brand.tagline')} style={s.tagline} />
       </Animated.View>
 
-      <Animated.Text entering={enter(3)} style={s.headline} accessibilityRole="header">
-        {brand.heroHeadline}
+      <Animated.Text entering={enter(3)} style={[s.headline, { color: c.text }]} accessibilityRole="header">
+        {t('brand.headline')}
       </Animated.Text>
 
       <Animated.View entering={enter(4)} style={{ alignSelf: 'stretch', gap: 10, marginTop: 18 }}>
         <Button
-          title="Order now"
+          title={t('home.orderNow')}
           variant="action"
           size="lg"
           iconRight={<ArrowRight color={colors.indigo} size={20} />}
           onPress={() => router.push('/menu')}
         />
         <Button
-          title="Find the truck"
+          title={t('home.findVenue', { venue })}
           variant="outline"
-          icon={<MapPin color={colors.indigo} size={18} />}
+          icon={<MapPin color={c.text} size={18} />}
           onPress={onFindTruck}
         />
       </Animated.View>
@@ -217,22 +228,20 @@ function FloatingKoru({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-const MARQUEE: { text: string; reo?: boolean }[] = [
-  { text: 'Kia ora', reo: true },
-  { text: 'Steamed to order' },
-  { text: 'Haere mai ki te kai', reo: true },
-  { text: 'Himalayan street dumplings' },
-  { text: 'Tino reka', reo: true },
-  { text: 'Order ahead, skip the queue' },
-  { text: 'Ngā mihi', reo: true },
-  { text: 'Steamed fresh in Tāmaki Makaurau' },
-];
-
-/** Decorative ticker of te reo and English phrases (hidden from screen readers). */
+/** Decorative ticker of greetings (te reo) and short phrases (hidden from screen readers). */
 function Marquee() {
+  const { t } = useT();
   const reduced = useReducedMotion();
   const [rowWidth, setRowWidth] = useState(0);
   const x = useSharedValue(0);
+  const items: { text: string; reo?: boolean }[] = [
+    { text: t('greet.kiaora'), reo: true },
+    { text: t('home.m1') },
+    { text: t('home.m2') },
+    { text: t('greet.thanks'), reo: true },
+    { text: t('home.m3') },
+    { text: t('home.m4') },
+  ];
   useEffect(() => {
     if (!rowWidth || reduced) return;
     x.value = 0;
@@ -242,7 +251,7 @@ function Marquee() {
   const animated = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const row = (onLayout?: (w: number) => void) => (
     <View style={{ flexDirection: 'row' }} onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.width) : undefined}>
-      {MARQUEE.map((m, i) => (
+      {items.map((m, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[s.marqueeText, m.reo && { color: colors.marigold }]}>{m.text}</Text>
           <View style={s.marqueeSep} />
@@ -263,25 +272,25 @@ function Marquee() {
 type ScheduleQuery = ReturnType<typeof useTodaySchedule>;
 
 function TodayCard({ query }: { query: ScheduleQuery }) {
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   const { data, isLoading, isError } = query;
   return (
     <View style={s.today}>
       <KoruBackground tone="cream" opacity={0.06} />
-      <Text style={s.todayKicker}>
-        <Text accessibilityLanguage="mi">I tēnei rā</Text> · Today at the truck
-      </Text>
+      <Text style={s.todayKicker}>{t('home.todayKicker', { venue })}</Text>
       {isLoading ? (
-        <View style={{ paddingVertical: 28, alignItems: 'center', gap: 12 }}>
-          <Spinner size={34} color={colors.marigold} accessibilityLabel="Checking today's location" />
-          <Text style={{ color: tint.creamMuted, fontFamily: font.semibold }}>Checking today&apos;s location…</Text>
+        <View style={{ paddingVertical: 24, alignItems: 'center', gap: 12 }}>
+          <MomoLoader size={64} />
+          <Text style={{ color: tint.creamMuted, fontFamily: font.semibold }}>{t('home.checkingLocation')}</Text>
         </View>
       ) : isError || !data || data.is_closed ? (
         <View style={{ gap: 10 }}>
-          <StatusChip tone="closed" label="Closed today" />
-          <Text style={s.todayPlace}>Off the road today</Text>
-          <Text style={s.todayMuted}>Check back soon for our next location — or browse the menu and plan your order.</Text>
+          <StatusChip tone="closed" label={t('home.closedTodayChip')} />
+          <Text style={s.todayPlace}>{t('home.offRoad', { venue })}</Text>
+          <Text style={s.todayMuted}>{t('home.offRoadBody')}</Text>
           <Button
-            title="See the menu"
+            title={t('home.seeMenu')}
             variant="action"
             iconRight={<ArrowRight color={colors.indigo} size={18} />}
             onPress={() => router.push('/menu')}
@@ -296,15 +305,16 @@ function TodayCard({ query }: { query: ScheduleQuery }) {
 }
 
 function OpenToday({ schedule }: { schedule: LocationScheduleRow }) {
+  const { t } = useT();
   const now = new Date(useNow());
   const openTime = schedule.open_time.slice(0, 5);
   const closeTime = schedule.close_time.slice(0, 5);
   const open = isOpenNow({ date: schedule.date, openTime, closeTime, isClosed: schedule.is_closed }, now);
   const status: { tone: 'open' | 'soon' | 'closed'; label: string } = open
-    ? { tone: 'open', label: `Open now · until ${closeTime}` }
+    ? { tone: 'open', label: t('home.openNow', { time: closeTime }) }
     : now < zonedWallTimeToUtc(schedule.date, openTime)
-      ? { tone: 'soon', label: `Opens at ${openTime}` }
-      : { tone: 'closed', label: 'Closed for today' };
+      ? { tone: 'soon', label: t('home.opensAt', { time: openTime }) }
+      : { tone: 'closed', label: t('home.closedForToday') };
 
   return (
     <View style={{ gap: 10 }}>
@@ -315,19 +325,19 @@ function OpenToday({ schedule }: { schedule: LocationScheduleRow }) {
         <Text style={[s.todayMuted, { flex: 1 }]}>{schedule.address}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-        <Fact Icon={Clock} label="Opening hours" value={`${openTime}–${closeTime}`} />
-        <Fact Icon={Timer} label="Pickup slots" value={`Every ${schedule.slot_minutes} min`} />
+        <Fact Icon={Clock} label={t('home.openingHours')} value={`${openTime}–${closeTime}`} />
+        <Fact Icon={Timer} label={t('home.pickupSlots')} value={t('home.everyMin', { n: schedule.slot_minutes })} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
         <Button
-          title="Start your order"
+          title={t('home.startOrder')}
           variant="action"
           iconRight={<ArrowRight color={colors.indigo} size={18} />}
           onPress={() => router.push('/menu')}
         />
         {schedule.map_link ? (
           <Button
-            title="Directions"
+            title={t('home.directions')}
             variant="glass"
             icon={<Navigation color={colors.white} size={17} />}
             onPress={() => Linking.openURL(schedule.map_link as string).catch(() => {})}
@@ -377,11 +387,13 @@ function Fact({ Icon, label, value }: { Icon: LucideIcon; label: string; value: 
 }
 
 function OrderAheadCard() {
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   return (
     <PressableScale
       onPress={() => router.push('/menu')}
       accessibilityRole="button"
-      accessibilityLabel="Order ahead, skip the queue. Browse the menu"
+      accessibilityLabel={t('home.orderAheadTitle')}
       style={s.orderAhead}
     >
       <View style={{ position: 'absolute', top: -30, right: -20, opacity: 0.14, transform: [{ rotate: '20deg' }] }}>
@@ -390,10 +402,10 @@ function OrderAheadCard() {
       <View style={[s.iconTile, { backgroundColor: colors.indigo }]}>
         <UtensilsCrossed color={colors.marigold} size={22} />
       </View>
-      <Text style={[type.h2, { marginTop: 14 }]}>Order ahead, skip the queue</Text>
-      <Text style={[type.body, { marginTop: 4 }]}>Pick your momos, pay in the app and collect them hot from the truck.</Text>
+      <Text style={[homeType.h2, { marginTop: 14 }]}>{t('home.orderAheadTitle')}</Text>
+      <Text style={[homeType.body, { marginTop: 4 }]}>{t('home.orderAheadBody', { venue })}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 }}>
-        <Text style={{ fontFamily: font.bold, fontSize: 16, color: colors.indigo }}>Browse the menu</Text>
+        <Text style={{ fontFamily: font.bold, fontSize: 16, color: colors.indigo }}>{t('home.browseMenu')}</Text>
         <ArrowRight color={colors.indigo} size={18} />
       </View>
     </PressableScale>
@@ -401,6 +413,7 @@ function OrderAheadCard() {
 }
 
 function Favourites({ items, loading }: { items: ReturnType<typeof useMenu>['data']; loading: boolean }) {
+  const { t } = useT();
   const favourites = useMemo(() => {
     const available = (items ?? []).flatMap((c) => c.items).filter((i) => i.is_available);
     const best = available.filter((i) => i.tags.includes('bestseller'));
@@ -412,25 +425,21 @@ function Favourites({ items, loading }: { items: ReturnType<typeof useMenu>['dat
   return (
     <View style={{ gap: 14 }}>
       <SectionTitle
-        kicker={
-          <>
-            <Text accessibilityLanguage="mi">Tino reka</Text> · very delicious
-          </>
-        }
-        title="Fan favourites"
+        kicker={t('home.favKicker')}
+        title={t('home.favTitle')}
         right={
           <Button
-            title="Full menu"
+            title={t('home.fullMenu')}
             variant="ghost"
             size="sm"
-            iconRight={<ArrowRight color={colors.indigo} size={16} />}
+            iconRight={<ArrowRight color={colors.marigold} size={16} />}
             onPress={() => router.push('/menu')}
           />
         }
       />
       {loading ? (
-        <View style={{ paddingVertical: 32, alignItems: 'center' }}>
-          <Spinner size={34} accessibilityLabel="Loading favourites" />
+        <View style={{ paddingVertical: 24, alignItems: 'center' }}>
+          <MomoLoader size={64} />
         </View>
       ) : (
         <FlatList
@@ -452,6 +461,7 @@ function Favourites({ items, loading }: { items: ReturnType<typeof useMenu>['dat
 const FAV_WIDTH = 220;
 
 function FavouriteCard({ item }: { item: MenuItem }) {
+  const { styles, type } = useTheme();
   return (
     <PressableScale
       onPress={() => router.push(`/item/${item.id}`)}
@@ -465,8 +475,8 @@ function FavouriteCard({ item }: { item: MenuItem }) {
           {item.name}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, minHeight: 22 }}>
-          {item.tags.slice(0, 2).map((t) => (
-            <TagBadge key={t} tag={t} />
+          {item.tags.slice(0, 2).map((tg) => (
+            <TagBadge key={tg} tag={tg} />
           ))}
         </View>
         <View style={[styles.rowBetween, { marginTop: 4 }]}>
@@ -480,40 +490,27 @@ function FavouriteCard({ item }: { item: MenuItem }) {
   );
 }
 
-const STEPS: { Icon: LucideIcon; title: string; body: React.ReactNode }[] = [
-  {
-    Icon: UtensilsCrossed,
-    title: 'Choose your kai',
-    body: (
-      <>
-        Browse the <Text accessibilityLanguage="mi">rārangi kai</Text> (our menu) and build your order.
-      </>
-    ),
-  },
-  { Icon: CreditCard, title: 'Pay in the app', body: 'Pick a pickup time and check out in seconds.' },
-  {
-    Icon: Bell,
-    title: 'Collect it hot',
-    body: (
-      <>
-        Track your order live, then grab it from the truck. <Text accessibilityLanguage="mi">Ka pai!</Text>
-      </>
-    ),
-  },
+const STEPS: { Icon: LucideIcon; titleKey: MsgKey; bodyKey: MsgKey }[] = [
+  { Icon: UtensilsCrossed, titleKey: 'home.step1Title', bodyKey: 'home.step1Body' },
+  { Icon: CreditCard, titleKey: 'home.step2Title', bodyKey: 'home.step2Body' },
+  { Icon: Bell, titleKey: 'home.step3Title', bodyKey: 'home.step3Body' },
 ];
 
 function Steps() {
+  const { styles, type } = useTheme();
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   return (
     <View style={{ gap: 14 }}>
-      <SectionTitle kicker="How it works" title="Hot momos in three steps" />
-      {STEPS.map(({ Icon, title, body }, i) => (
-        <View key={title} style={[styles.card, { flexDirection: 'row', gap: 14, alignItems: 'center' }]}>
+      <SectionTitle kicker={t('home.howKicker')} title={t('home.howTitle')} />
+      {STEPS.map(({ Icon, titleKey, bodyKey }, i) => (
+        <View key={titleKey} style={[styles.card, { flexDirection: 'row', gap: 14, alignItems: 'center' }]}>
           <View style={[s.iconTile, { backgroundColor: colors.indigo }]}>
             <Icon color={colors.marigold} size={22} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={type.h3}>{title}</Text>
-            <Text style={type.caption}>{body}</Text>
+            <Text style={type.h3}>{t(titleKey)}</Text>
+            <Text style={type.caption}>{t(bodyKey, { venue })}</Text>
           </View>
           <Text style={s.stepNum} accessibilityElementsHidden>
             {i + 1}
@@ -525,6 +522,8 @@ function Steps() {
 }
 
 function FooterCard() {
+  const { t } = useT();
+  const { noun: venue } = useVenue();
   return (
     <View style={s.footer}>
       <KoruBackground tone="cream" opacity={0.05} />
@@ -536,26 +535,31 @@ function FooterCard() {
           accessibilityLabel={`${appName} logo`}
         />
       </View>
-      <Tagline text={brand.tagline} style={s.footerTagline} />
+      <Tagline text={t('brand.tagline')} style={s.footerTagline} />
       <Text style={s.footerText}>
         <Text accessibilityLanguage="mi" style={{ color: colors.marigold, fontFamily: font.bold }}>
-          Ngā mihi nui
+          {t('greet.thanksBig')}
         </Text>{' '}
-        — thank you for backing a local food truck.
+        — {t('footer.mihi', { venue })}
       </Text>
       <Text style={[s.footerText, { opacity: 0.7 }]}>
-        <Text accessibilityLanguage="mi">Ka kite anō</Text> — see you at the truck!
+        <Text accessibilityLanguage="mi">{t('greet.farewell')}</Text> — {t('footer.seeYou', { venue })}
       </Text>
     </View>
   );
 }
+
+// Static indigo/marigold-surface text styles (these cards are brand-coloured in both themes).
+const homeType = {
+  h2: { fontFamily: font.display, fontSize: 22, lineHeight: 28, color: colors.indigo },
+  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 22, color: colors.indigo },
+};
 
 const s = StyleSheet.create({
   content: { alignSelf: 'center', padding: PAD, paddingBottom: 40, gap: 30 },
   hero: {
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -570,19 +574,16 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: 'rgba(255,255,255,0.85)',
     maxWidth: '100%',
   },
   eyebrowDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.tealeaf },
-  eyebrowText: { fontFamily: font.bold, fontSize: 13, color: colors.indigo, flexShrink: 1 },
+  eyebrowText: { fontFamily: font.bold, fontSize: 13, flexShrink: 1 },
   tagline: { fontFamily: font.heading, fontSize: 17, lineHeight: 24, color: colors.tealeaf, textAlign: 'center' },
   headline: {
     marginTop: 8,
     fontFamily: font.display,
     fontSize: 28,
     lineHeight: 32,
-    color: colors.indigo,
     textAlign: 'center',
     maxWidth: 320,
   },
@@ -610,7 +611,14 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     ...shadows.card,
   },
-  todayKicker: { ...type.kicker, color: colors.marigold },
+  todayKicker: {
+    fontFamily: font.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: colors.marigold,
+  },
   todayPlace: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: colors.white },
   todayMuted: { fontFamily: font.regular, fontSize: 15, lineHeight: 21, color: tint.creamMuted },
   chip: {

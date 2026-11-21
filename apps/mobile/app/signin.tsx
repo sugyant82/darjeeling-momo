@@ -8,7 +8,8 @@ import { LogIn, Mail } from 'lucide-react-native';
 import { devMagicLink, devSignIn, signInWithGoogle } from '@darjeeling/shared';
 import { supabase } from '@/lib/supabase';
 import { devPassword, integrations, MOBILE_DEV_USERS } from '@/lib/env';
-import { colors, radii, styles, type } from '@/lib/theme';
+import { colors, font, radii, useTheme } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { useToast } from '@/state/toast';
 import { BrandLockup } from '@/components/brand';
 import { Button } from '@/components/Button';
@@ -24,6 +25,8 @@ function safeNext(next: string | undefined): string | undefined {
 }
 
 export default function SignInScreen() {
+  const { styles, type, colors: c } = useTheme();
+  const { t } = useT();
   const toast = useToast();
   const params = useLocalSearchParams<{ next?: string }>();
   const next = safeNext(params.next);
@@ -41,7 +44,7 @@ export default function SignInScreen() {
   }
 
   function done() {
-    toast.show("Kia ora! You're signed in.", 'success');
+    toast.show(`${t('greet.kiaora')}!`, 'success');
     // Back to wherever sign-in was opened from (e.g. checkout); a fresh destination only for deep links.
     if (router.canGoBack()) router.back();
     else router.replace((next ?? '/') as never);
@@ -67,7 +70,7 @@ export default function SignInScreen() {
       if (error) throw error;
       done();
     } catch {
-      setNotice({ kind: 'error', text: `${provider === 'google' ? 'Google' : 'Apple'} sign-in didn't work. Please try again.` });
+      setNotice({ kind: 'error', text: t('signin.oauthFailed', { provider: provider === 'google' ? 'Google' : 'Apple' }) });
     } finally {
       setBusy(null);
     }
@@ -107,7 +110,7 @@ export default function SignInScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader kicker="Kia ora" title="Sign in" modal onClose={close} />
+      <ScreenHeader kicker={t('greet.kiaora')} title={t('signin.title')} modal onClose={close} />
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
@@ -117,7 +120,7 @@ export default function SignInScreen() {
         <Animated.View entering={FadeInDown.duration(400)} style={s.brand}>
           <KoruBackground tone="cream" opacity={0.06} />
           <BrandLockup variant="navy" size={46} />
-          <Text style={s.brandText}>Browse freely — you only need to sign in to place an order.</Text>
+          <Text style={s.brandText}>{t('signin.subtitle')}</Text>
         </Animated.View>
 
         {notice ? (
@@ -127,7 +130,7 @@ export default function SignInScreen() {
         ) : null}
 
         <Button
-          title="Continue with Google"
+          title={t('signin.google')}
           variant="primary"
           size="lg"
           icon={<LogIn color={colors.white} size={18} />}
@@ -137,7 +140,7 @@ export default function SignInScreen() {
         />
         {appleAvailable ? (
           <Button
-            title="Continue with Apple"
+            title={t('signin.apple')}
             variant="outline"
             size="lg"
             loading={busy === 'apple'}
@@ -156,18 +159,18 @@ export default function SignInScreen() {
             {MOBILE_DEV_USERS.map((u) => (
               <Button
                 key={u.role}
-                title={`Sign in as ${u.label}`}
+                title={t('signin.signInAs', { label: u.label })}
                 variant="outline"
                 loading={busy === u.email}
                 disabled={busy !== null}
                 onPress={() => handleDevUser(u.email)}
               />
             ))}
-            <Text style={[type.label, { marginTop: 4 }]}>Or email me a sign-in link</Text>
+            <Text style={[type.label, { marginTop: 4 }]}>{t('signin.orMagic')}</Text>
             <TextInput
               style={styles.input}
               placeholder="you@example.com"
-              placeholderTextColor={colors.disabled}
+              placeholderTextColor={c.disabled}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
@@ -180,7 +183,7 @@ export default function SignInScreen() {
               accessibilityLabel="Email address"
             />
             <Button
-              title="Send sign-in link"
+              title={t('signin.sendMagic')}
               variant="action"
               icon={<Mail color={colors.indigo} size={18} />}
               loading={busy === 'magic'}
@@ -203,5 +206,11 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
   },
-  brandText: { ...type.body, color: 'rgba(251,246,236,0.85)', textAlign: 'center' },
+  brandText: {
+    fontFamily: font.regular,
+    fontSize: 16,
+    lineHeight: 22,
+    color: 'rgba(251,246,236,0.85)',
+    textAlign: 'center' as const,
+  },
 });
