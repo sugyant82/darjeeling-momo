@@ -9,7 +9,8 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_INTEGRATIONS_MODE": "auto",
-        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true"
+        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://hctzmpvangqnxsfcjjfa.supabase.co"
       }
     },
     "preview": {
@@ -17,7 +18,8 @@
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_INTEGRATIONS_MODE": "auto",
-        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true"
+        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://hctzmpvangqnxsfcjjfa.supabase.co"
       },
       "ios": {
         "simulator": false
@@ -28,7 +30,8 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_INTEGRATIONS_MODE": "production",
-        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true"
+        "EXPO_PUBLIC_GOOGLE_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://hctzmpvangqnxsfcjjfa.supabase.co"
       }
     }
   },
