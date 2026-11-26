@@ -15,7 +15,7 @@ Notifications.setNotificationHandler({
 });
 
 /**
- * Register an Expo push token for the user — ONLY when an EAS project id is set.
+ * Register an Expo push token for the user - ONLY when an EAS project id is set.
  * In local placeholder mode this is a no-op (we rely on the in-app realtime banner).
  */
 export async function registerForPush(userId: string): Promise<void> {

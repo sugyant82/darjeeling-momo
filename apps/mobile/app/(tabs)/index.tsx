@@ -540,10 +540,10 @@ function FooterCard() {
         <Text accessibilityLanguage="mi" style={{ color: colors.marigold, fontFamily: font.bold }}>
           {t('greet.thanksBig')}
         </Text>{' '}
-        — {t('footer.mihi', { venue })}
+        - {t('footer.mihi', { venue })}
       </Text>
       <Text style={[s.footerText, { opacity: 0.7 }]}>
-        <Text accessibilityLanguage="mi">{t('greet.farewell')}</Text> — {t('footer.seeYou', { venue })}
+        <Text accessibilityLanguage="mi">{t('greet.farewell')}</Text> - {t('footer.seeYou', { venue })}
       </Text>
     </View>
   );

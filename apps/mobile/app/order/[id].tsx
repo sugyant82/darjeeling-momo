@@ -3,7 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, ChefHat, CircleCheckBig, Clock, Lock, ReceiptText, ShoppingBag } from 'lucide-react-native';
+import { Bell, Check, ChefHat, CircleCheckBig, Clock, Download, Lock, ReceiptText, ShoppingBag } from 'lucide-react-native';
 import {
   CUSTOMER_STEPS,
   STATUS_LABEL,
@@ -15,7 +15,9 @@ import {
 } from '@darjeeling/shared';
 import type { Order, OrderRow } from '@darjeeling/shared/types';
 import { supabase } from '@/lib/supabase';
+import { appName } from '@/lib/env';
 import { registerForPush } from '@/lib/push';
+import { openReceipt } from '@/lib/receipt';
 import { colors, font, radii, useTheme } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
 import { useOrder } from '@/hooks/queries';
@@ -121,9 +123,18 @@ export default function OrderScreen() {
 function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshing: boolean; onRefresh: () => void }) {
   const { styles, type, colors: c } = useTheme();
   const { t } = useT();
+  const toast = useToast();
+  const [receiptBusy, setReceiptBusy] = useState(false);
   const status = order.status;
   const paid = Boolean(order.paid_at);
   const cancelled = status === 'cancelled';
+
+  async function handleReceipt() {
+    setReceiptBusy(true);
+    const ok = await openReceipt(order, appName, t('brand.tagline'));
+    setReceiptBusy(false);
+    if (!ok) toast.show(t('order.receiptFailed'), 'error');
+  }
 
   return (
     <ScrollView
@@ -193,6 +204,17 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
           <Text style={[type.h3, { fontFamily: font.display }]}>{formatNZD(order.total_cents)}</Text>
         </View>
       </View>
+
+      {paid && !cancelled ? (
+        <Button
+          title={t('order.downloadReceipt')}
+          variant="outline"
+          icon={<Download color={c.text} size={18} />}
+          loading={receiptBusy}
+          disabled={receiptBusy}
+          onPress={handleReceipt}
+        />
+      ) : null}
 
       <Button
         title={t('order.orderMore')}

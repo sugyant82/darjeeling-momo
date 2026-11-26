@@ -14,7 +14,7 @@ export function useT(): { t: TFunc; lang: Lang } {
 
 /**
  * The live pickup-venue word. fetchTodaySchedule returns today's primary OPEN location,
- * truck-first — so if it's a truck, a truck is trading and the word is "truck", otherwise
+ * truck-first - so if it's a truck, a truck is trading and the word is "truck", otherwise
  * "kitchen" (the home-kitchen phase). Returns localized nouns for {venue}.
  */
 export function useVenue(): { type: 'kitchen' | 'truck'; noun: string; nounCap: string } {

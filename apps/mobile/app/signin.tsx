@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import { LogIn, Mail } from 'lucide-react-native';
+import { Mail } from 'lucide-react-native';
 import { devMagicLink, devSignIn, signInWithGoogle } from '@darjeeling/shared';
 import { supabase } from '@/lib/supabase';
 import { devPassword, integrations, MOBILE_DEV_USERS } from '@/lib/env';
@@ -13,6 +13,7 @@ import { useT } from '@/lib/i18n';
 import { useToast } from '@/state/toast';
 import { BrandLockup } from '@/components/brand';
 import { Button } from '@/components/Button';
+import { GoogleButton } from '@/components/GoogleButton';
 import { KoruBackground } from '@/components/KoruBackground';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Banner } from '@/components/ui';
@@ -129,11 +130,8 @@ export default function SignInScreen() {
           </Animated.View>
         ) : null}
 
-        <Button
+        <GoogleButton
           title={t('signin.google')}
-          variant="primary"
-          size="lg"
-          icon={<LogIn color={colors.white} size={18} />}
           loading={busy === 'google'}
           disabled={busy !== null}
           onPress={() => (googleReal ? oauth('google') : setShowDev(true))}

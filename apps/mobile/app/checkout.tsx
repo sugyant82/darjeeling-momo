@@ -500,7 +500,7 @@ function MockPaymentSheet({
           style={[s.sheet, { backgroundColor: c.bg, paddingBottom: Math.max(insets.bottom, 20) }]}
         >
           <View style={[s.handle, { backgroundColor: c.border }]} />
-          <Banner kind="warn">Test payment — no real money. Uses the same server path as Stripe.</Banner>
+          <Banner kind="warn">Test payment - no real money. Uses the same server path as Stripe.</Banner>
           <View style={{ alignItems: 'center', gap: 2, marginVertical: 6 }}>
             <Text style={type.label}>{t('checkout.orderNum', { number: payment.orderNumber })}</Text>
             <Text style={[type.display, { fontSize: 40, lineHeight: 46 }]}>{formatNZD(payment.amountCents)}</Text>
