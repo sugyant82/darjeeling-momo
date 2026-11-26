@@ -34,7 +34,7 @@ const appName = resolveAppName(process.env as Record<string, string | undefined>
 
 export const metadata: Metadata = {
   title: {
-    default: `${appName} — ${brand.tagline}`,
+    default: `${appName} - ${brand.tagline}`,
     template: `%s · ${appName}`,
   },
   description: `${brand.heroHeadline}. Order Darjeeling-style Himalayan momos for pickup in South Auckland.`,

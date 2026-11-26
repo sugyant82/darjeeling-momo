@@ -95,7 +95,7 @@ function KitchenControls() {
             </button>
           </div>
           {!row.accepting_orders ? (
-            <div className="banner banner-warn">Paused — customers can’t place new orders here right now.</div>
+            <div className="banner banner-warn">Paused - customers can’t place new orders here right now.</div>
           ) : null}
           <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="muted">Prep buffer:</span>

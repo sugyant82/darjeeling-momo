@@ -330,7 +330,7 @@ function ItemEditor({
             </div>
           ) : (
             <span className="muted" style={{ fontSize: 'var(--text-caption)' }}>
-              Untracked — always available (made to order).
+              Untracked - always available (made to order).
             </span>
           )}
         </fieldset>

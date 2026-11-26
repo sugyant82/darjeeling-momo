@@ -13,7 +13,7 @@ import { canTransition, type OrderStatus } from '../order-status';
  * Create an order and a payment (mock or Stripe) via the create-payment Edge
  * Function. The server computes totals, creates the order as unpaid, and returns
  * either a mock handle or a Stripe client secret. Orders are only marked paid by
- * the webhook / confirm function — never the client.
+ * the webhook / confirm function - never the client.
  */
 export async function createPayment(
   supabase: DarjeelingSupabaseClient,

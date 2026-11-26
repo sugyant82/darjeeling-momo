@@ -109,7 +109,7 @@ export function resolveIntegrations(env: Env): IntegrationsStatus {
         ? supabaseLocal
           ? 'Local Supabase stack (real Postgres/Auth/Realtime/Storage via Docker)'
           : 'Hosted Supabase project'
-        : 'Not configured — run `pnpm setup:local`',
+        : 'Not configured - run `pnpm setup:local`',
       envKeys: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
       guide: '#1-supabase-cloud',
     },
@@ -132,8 +132,8 @@ export function resolveIntegrations(env: Env): IntegrationsStatus {
       connected: paymentsReal,
       provider,
       detail: paymentsReal
-        ? 'Stripe (NZD) — Payment Element / Payment Sheet, server-confirmed'
-        : 'Mock payment provider — "Test payment, no real money"',
+        ? 'Stripe (NZD) - Payment Element / Payment Sheet, server-confirmed'
+        : 'Mock payment provider - "Test payment, no real money"',
       envKeys: [
         'STRIPE_SECRET_KEY',
         'STRIPE_WEBHOOK_SECRET',

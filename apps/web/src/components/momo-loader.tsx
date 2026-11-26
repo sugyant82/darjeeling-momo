@@ -15,7 +15,7 @@ const BODY = 'M50 27 C65 31 83 49 83 72 C83 81 17 81 17 72 C17 49 35 31 50 27 Z'
 /**
  * A pleat at the very edge: the right-hand outline from the top knot, cut at 80% of the way
  * down (de Casteljau split of 'M50 27 C65 31 83 49 83 72'), so the pleats gather at the top
- * and the lower dough stays smooth — like a real momo.
+ * and the lower dough stays smooth - like a real momo.
  */
 const MERIDIAN = 'M50 27 C62 30.2 75.9 42.4 81 58.9';
 const PLEATS = 12;

@@ -16,7 +16,7 @@ const DESKTOP_QUERY = '(min-width: 720px)';
 
 /**
  * Small-screen header: the cart stays in the bar (it's the key ordering action) and
- * everything else — Menu, Account, Admin, dark mode and language — folds into a ☰ panel
+ * everything else - Menu, Account, Admin, dark mode and language - folds into a ☰ panel
  * that drops down under the header. Hidden by CSS on wider screens.
  */
 export function MobileNav() {

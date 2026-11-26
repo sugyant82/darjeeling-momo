@@ -29,7 +29,7 @@ export function Footer() {
           </div>
           <Tagline text={t('brand.tagline')} className="footer-tagline" />
           <p className="footer-mihi">
-            <strong>{t('greet.thanksBig')}</strong> — {t('footer.mihi', { venue })}
+            <strong>{t('greet.thanksBig')}</strong> - {t('footer.mihi', { venue })}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export function Footer() {
       <div className="container footer-bottom">
         <small>{t('footer.rights', { year: new Date().getFullYear(), app: appName })}</small>
         <small>
-          <span>{t('greet.farewell')}</span> — {t('footer.seeYou', { venue })}
+          <span>{t('greet.farewell')}</span> - {t('footer.seeYou', { venue })}
         </small>
       </div>
     </footer>

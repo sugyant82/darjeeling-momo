@@ -17,7 +17,7 @@ export async function getServerSupabase() {
             cookieStore.set(name, value, options);
           }
         } catch {
-          // Called from a Server Component where cookies are read-only — safe to ignore.
+          // Called from a Server Component where cookies are read-only - safe to ignore.
         }
       },
     },

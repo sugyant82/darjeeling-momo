@@ -405,7 +405,7 @@ img {
 }
 
 /* ---------------------------------------------------------------------------
-   Buttons — pill, >=44px
+   Buttons - pill, >=44px
 --------------------------------------------------------------------------- */
 .btn {
   position: relative;
@@ -896,7 +896,7 @@ img {
   filter: grayscale(0.4);
 }
 
-/* Cart badge — pops each time the count changes (it re-mounts, keyed on count). */
+/* Cart badge - pops each time the count changes (it re-mounts, keyed on count). */
 .cart-badge {
   background: var(--color-marigold);
   color: var(--color-indigo);
@@ -1144,7 +1144,7 @@ img {
 .hero .btn-soft:hover {
   background: rgba(255, 255, 255, 0.92);
 }
-/* Dark hero: the near-white frosted fill would hide the light label — use a dark glass instead. */
+/* Dark hero: the near-white frosted fill would hide the light label - use a dark glass instead. */
 :root[data-theme='dark'] .hero .btn-soft {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.24);
@@ -2233,7 +2233,7 @@ html[data-splash='show'] .splash[data-leaving] {
   max-height: calc(100dvh - var(--header-h) - 4px);
   overflow-y: auto;
   padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px));
-  /* Always navy with white text (both themes) — it reads as an extension of the header bar. */
+  /* Always navy with white text (both themes) - it reads as an extension of the header bar. */
   background: var(--color-indigo);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0 0 22px 22px;
@@ -2266,7 +2266,7 @@ html[data-splash='show'] .splash[data-leaving] {
   gap: 2px;
 }
 /* Rows: navy bg (inherited from the panel) + white text at rest; hover recolors the
-   text to marigold and magnifies slightly — the background never changes. */
+   text to marigold and magnifies slightly - the background never changes. */
 .mobile-link,
 .mobile-pref,
 .mobile-panel .lang-option {
@@ -2409,7 +2409,7 @@ code {
 }
 :root[data-theme='dark'] .marquee,
 :root[data-theme='dark'] .site-header-bar {
-  /* already indigo — nudge slightly lighter so it separates from the dark page */
+  /* already indigo - nudge slightly lighter so it separates from the dark page */
   background: #222c44;
 }
 :root[data-theme='dark'] .site-header-bar {
@@ -2417,7 +2417,7 @@ code {
 }
 
 /* ---------------------------------------------------------------------------
-   Momo loader (components/momo-loader.tsx) — a spinning dumpling for DB loads
+   Momo loader (components/momo-loader.tsx) - a spinning dumpling for DB loads
 --------------------------------------------------------------------------- */
 .momo-loader {
   display: block;
@@ -2545,4 +2545,121 @@ code {
   .momo-steam path {
     animation: none !important;
   }
+}
+
+/* -------------------------------------------------------------------------
+   Google "Continue with Google" button - official Material styling per
+   developers.google.com/identity/branding-guidelines. Do not restyle the
+   button chrome, icon or label beyond what Google documents.
+   ------------------------------------------------------------------------- */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 20px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', arial, sans-serif;
+  font-size: 14px;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 12px;
+  position: relative;
+  text-align: center;
+  transition:
+    background-color 0.218s,
+    border-color 0.218s,
+    box-shadow 0.218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 100%;
+  max-width: 400px;
+  min-width: min-content;
+}
+.gsi-material-button .gsi-material-button-icon {
+  height: 20px;
+  margin-right: 12px;
+  min-width: 20px;
+  width: 20px;
+}
+.gsi-material-button .gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+.gsi-material-button .gsi-material-button-contents {
+  flex-grow: 1;
+  font-family: 'Roboto', arial, sans-serif;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+.gsi-material-button .gsi-material-button-state {
+  transition: opacity 0.218s;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.gsi-material-button:disabled {
+  cursor: default;
+  background-color: #ffffff61;
+  border-color: #1f1f1f1f;
+}
+.gsi-material-button:disabled .gsi-material-button-contents {
+  opacity: 38%;
+}
+.gsi-material-button:disabled .gsi-material-button-icon {
+  opacity: 38%;
+}
+.gsi-material-button:not(:disabled):active .gsi-material-button-state,
+.gsi-material-button:not(:disabled):focus .gsi-material-button-state {
+  background-color: #303030;
+  opacity: 12%;
+}
+.gsi-material-button:not(:disabled):hover {
+  box-shadow:
+    0 1px 2px 0 rgba(60, 64, 67, 0.3),
+    0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+.gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+  background-color: #303030;
+  opacity: 8%;
+}
+/* Dark theme variant, also from Google's guidelines. */
+:root[data-theme='dark'] .gsi-material-button {
+  background-color: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+:root[data-theme='dark'] .gsi-material-button:disabled {
+  background-color: #13131461;
+  border-color: #8e918f1f;
+}
+:root[data-theme='dark'] .gsi-material-button:not(:disabled):active .gsi-material-button-state,
+:root[data-theme='dark'] .gsi-material-button:not(:disabled):focus .gsi-material-button-state,
+:root[data-theme='dark'] .gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+  background-color: #e3e3e3;
+}
+.signin-google {
+  display: flex;
+  justify-content: center;
+}
+.signin-google .gsi-material-button {
+  width: 100%;
 }

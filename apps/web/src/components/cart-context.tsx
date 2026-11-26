@@ -43,7 +43,7 @@ function writeGuest(lines: CartLine[]) {
   try {
     window.localStorage.setItem(GUEST_KEY, JSON.stringify(lines));
   } catch {
-    /* storage unavailable (private mode) — cart is in-memory for this session */
+    /* storage unavailable (private mode) - cart is in-memory for this session */
   }
 }
 

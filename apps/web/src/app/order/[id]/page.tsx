@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Download } from 'lucide-react';
 import {
   CUSTOMER_STEPS,
   STATUS_LABEL,
@@ -15,7 +15,9 @@ import {
 } from '@darjeeling/shared';
 import type { OrderRow } from '@darjeeling/shared/types';
 import { getBrowserSupabase } from '@/lib/supabase/client';
+import { appName } from '@/lib/env';
 import { useOrder } from '@/hooks/queries';
+import { openReceipt } from '@/lib/receipt';
 import { useT } from '@/lib/i18n';
 import { StatusBadge, Spinner, ErrorState } from '@/components/ui';
 import { useToast } from '@/components/toast-context';
@@ -53,6 +55,12 @@ export default function OrderPage() {
   const stepIndex = statusStepIndex(current);
   const paid = Boolean(order.paid_at);
 
+  function handleDownloadReceipt() {
+    if (!order) return;
+    const ok = openReceipt(order, appName, t('brand.tagline'));
+    if (!ok) toast.show(t('order.receiptBlocked'), 'error');
+  }
+
   return (
     <div className="container stack" style={{ gap: 24 }}>
       <div className="card card-pad stack">
@@ -63,7 +71,11 @@ export default function OrderPage() {
         <StatusBadge status={current} />
         {!paid ? (
           <div className="banner banner-warn">{t('order.awaitingPayment')}</div>
-        ) : null}
+        ) : (
+          <button type="button" className="btn btn-outline row" onClick={handleDownloadReceipt}>
+            <Download size={18} aria-hidden="true" /> {t('order.downloadReceipt')}
+          </button>
+        )}
       </div>
 
       {current === 'ready' ? (

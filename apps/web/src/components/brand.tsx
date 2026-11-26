@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { colors } from '@darjeeling/tokens';
 import { appName } from '@/lib/env';
 
@@ -101,7 +101,14 @@ function stringY(x: number): number {
   return 78 * (1 - t) ** 2 + 444 * t * (1 - t) + 78 * t ** 2;
 }
 
-/** The string of prayer flags from the logo, in the five brand colours. */
+const r = Math.round;
+
+/**
+ * The string of prayer flags from the logo, in the five brand colours. Each flag is
+ * drawn as a piece of hanging cloth - a sewn top seam over the cord, a drooping lower
+ * hem, a soft diagonal sheen fading to a shaded foot, gentle vertical folds and a cast
+ * shadow - so the banner reads as real fabric rather than flat blocks of colour.
+ */
 export function PrayerFlags({
   variant = 'light',
   className,
@@ -109,29 +116,70 @@ export function PrayerFlags({
   variant?: BrandVariant;
   className?: string;
 }) {
+  const uid = useId();
+  const sheenId = `${uid}-sheen`;
+  const foldId = `${uid}-fold`;
+  const shadowId = `${uid}-shadow`;
   return (
     <svg
       className={className}
-      viewBox="0 60 1440 220"
+      viewBox="0 60 1440 240"
       preserveAspectRatio="xMidYMin meet"
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        {/* Light from top-left: a bright sheen along the top, shading toward the foot. */}
+        <linearGradient id={sheenId} x1="0" y1="0" x2="0.25" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
+          <stop offset="16%" stopColor="#ffffff" stopOpacity="0.1" />
+          <stop offset="46%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="74%" stopColor="#000000" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.34" />
+        </linearGradient>
+        {/* Vertical cloth folds: alternating soft highlights and creases across the width. */}
+        <linearGradient id={foldId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#000000" stopOpacity="0.12" />
+          <stop offset="9%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="22%" stopColor="#ffffff" stopOpacity="0.09" />
+          <stop offset="36%" stopColor="#000000" stopOpacity="0.11" />
+          <stop offset="50%" stopColor="#ffffff" stopOpacity="0.06" />
+          <stop offset="64%" stopColor="#000000" stopOpacity="0.11" />
+          <stop offset="78%" stopColor="#ffffff" stopOpacity="0.09" />
+          <stop offset="91%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.12" />
+        </linearGradient>
+        <filter id={shadowId} x="-20%" y="-15%" width="140%" height="155%">
+          <feDropShadow dx="0" dy="7" stdDeviation="6" floodColor="#141428" floodOpacity="0.26" />
+        </filter>
+      </defs>
       {FLAGS[variant].map((flag, i) => {
         const cx = 144 + 144 * i;
+        const half = 46;
+        const h = 116;
+        const x0 = cx - half;
+        const x1 = cx + half;
+        const yTL = stringY(x0);
+        const yTR = stringY(x1);
+        const yBL = yTL + h;
+        const yBR = yTR + h;
+        const droop = 12 + (i % 3) * 5; // gentle hem sag, varied so the row looks hand-strung
+        const midY = (yBL + yBR) / 2 + droop;
+        const cloth = `M${x0} ${r(yTL)}L${x1} ${r(yTR)}L${x1} ${r(yBR)}Q${cx} ${r(midY)} ${x0} ${r(yBL)}Z`;
+        const seam = `M${x0} ${r(yTL)}L${x1} ${r(yTR)}L${x1} ${r(yTR + 11)}L${x0} ${r(yTL + 11)}Z`;
         return (
-          <rect
+          <g
             key={i}
             className="pf-flag"
             style={{ '--i': i } as CSSProperties}
-            x={cx - 46}
-            y={Math.round(stringY(cx))}
-            width={92}
-            height={116}
-            fill={flag.fill}
-            stroke={flag.outline ?? 'none'}
-            strokeWidth={flag.outline ? 4 : 0}
-          />
+            filter={`url(#${shadowId})`}
+          >
+            <path d={cloth} fill={flag.fill} stroke={flag.outline ?? 'none'} strokeWidth={flag.outline ? 4 : 0} />
+            <path d={cloth} fill={`url(#${foldId})`} />
+            <path d={cloth} fill={`url(#${sheenId})`} />
+            {/* Sewn seam where the cloth folds over the cord. */}
+            <path d={seam} fill="#000000" fillOpacity="0.16" />
+          </g>
         );
       })}
       <path
@@ -140,6 +188,7 @@ export function PrayerFlags({
         fill="none"
         stroke={variant === 'navy' ? colors.cream : colors.indigo}
         strokeWidth={5}
+        strokeLinecap="round"
         pathLength={1}
       />
     </svg>

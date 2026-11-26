@@ -20,12 +20,12 @@ export const CURRENCY = 'nzd';
 export const CURRENCY_DISPLAY = 'NZD';
 
 /**
- * Store links for "Get the app". Placeholders (#) until the apps are live —
+ * Store links for "Get the app". Placeholders (#) until the apps are live -
  * swap for real App Store / Google Play URLs (see INTEGRATIONS.md §8).
  */
 export const storeLinks = {
-  ios: '#', // PLACEHOLDER — App Store URL
-  android: '#', // PLACEHOLDER — Google Play URL
+  ios: '#', // PLACEHOLDER - App Store URL
+  android: '#', // PLACEHOLDER - Google Play URL
   get appsLive(): boolean {
     return this.ios !== '#' && this.android !== '#';
   },

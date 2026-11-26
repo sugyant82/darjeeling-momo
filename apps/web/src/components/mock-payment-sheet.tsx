@@ -27,7 +27,7 @@ export function MockPaymentSheet({
       if (res.paid) {
         onPaid();
       } else {
-        toast.show('Payment declined — order cancelled.', 'error');
+        toast.show('Payment declined - order cancelled.', 'error');
         onCancel();
       }
     } catch {
@@ -41,7 +41,7 @@ export function MockPaymentSheet({
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Test payment">
       <div className="sheet stack">
         <div className="banner banner-warn">
-          <strong>Test payment — no real money.</strong> This is the mock payment provider used in
+          <strong>Test payment - no real money.</strong> This is the mock payment provider used in
           local mode. It uses the same server path the Stripe webhook will use.
         </div>
         <h2>Pay {formatNZD(amountCents)}</h2>

@@ -5,7 +5,7 @@ export default function TermsPage() {
     <div className="container stack" style={{ maxWidth: 720 }}>
       <h1>Terms of Service</h1>
       <p className="banner banner-warn">
-        PLACEHOLDER — replace this with your real terms before launch.
+        PLACEHOLDER - replace this with your real terms before launch.
       </p>
       <p className="muted">Last updated: [DATE]</p>
       <h2>Orders and pickup</h2>

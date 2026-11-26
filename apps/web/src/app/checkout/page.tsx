@@ -408,7 +408,7 @@ function PickupWhen({
                 {option.slots.map((s) => (
                   <option key={s.startIso} value={s.startIso} disabled={s.full}>
                     {formatSlotTime(s.startIso)}
-                    {s.full ? ` — ${t('checkout.full')}` : ''}
+                    {s.full ? ` - ${t('checkout.full')}` : ''}
                   </option>
                 ))}
               </select>

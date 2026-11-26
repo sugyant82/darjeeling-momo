@@ -131,7 +131,7 @@ export default function ScheduleManagerPage() {
     <div className="stack">
       <h1>Schedule manager</h1>
       <p className="banner banner-info">
-        Add a <strong>Home kitchen</strong> and/or a <strong>Food truck</strong> for a day — customers
+        Add a <strong>Home kitchen</strong> and/or a <strong>Food truck</strong> for a day - customers
         choose where to collect. The prep buffer and “accepting orders” switch are live dials you can
         change any time during service (also on the Orders board).
       </p>

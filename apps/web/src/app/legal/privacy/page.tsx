@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <div className="container stack" style={{ maxWidth: 720 }}>
       <h1>Privacy Policy</h1>
       <p className="banner banner-warn">
-        PLACEHOLDER — replace this with your real privacy policy before launch.
+        PLACEHOLDER - replace this with your real privacy policy before launch.
       </p>
       <p className="muted">Last updated: [DATE]</p>
       <h2>What we collect</h2>

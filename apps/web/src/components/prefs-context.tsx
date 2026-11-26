@@ -17,7 +17,7 @@ const PrefsContext = createContext<Prefs | null>(null);
  * Theme + language live on <html> (data-theme / lang), applied before paint by
  * PREFS_SCRIPT and updated by the setters. We read them through useSyncExternalStore
  * so the server/first-client render uses the SSR default (no hydration mismatch) and
- * the real values take over right after hydration — with no setState-in-effect.
+ * the real values take over right after hydration - with no setState-in-effect.
  */
 const listeners = new Set<() => void>();
 function emit() {
