@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, Check, ChefHat, CircleCheckBig, Clock, Download, Lock, ReceiptText, ShoppingBag } from 'lucide-react-native';
 import {
   CUSTOMER_STEPS,
   STATUS_LABEL,
+  SETTING_KEYS,
   formatNZD,
   formatSlotTime,
   statusStepIndex,
@@ -20,7 +22,7 @@ import { registerForPush } from '@/lib/push';
 import { openReceipt } from '@/lib/receipt';
 import { colors, font, radii, useTheme } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
-import { useOrder } from '@/hooks/queries';
+import { useOrder, useAppSetting } from '@/hooks/queries';
 import { useAuth } from '@/state/auth';
 import { useToast } from '@/state/toast';
 import { Button } from '@/components/Button';
@@ -124,6 +126,7 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
   const { styles, type, colors: c } = useTheme();
   const { t } = useT();
   const toast = useToast();
+  const { data: supportPhone } = useAppSetting(SETTING_KEYS.supportPhone);
   const [receiptBusy, setReceiptBusy] = useState(false);
   const status = order.status;
   const paid = Boolean(order.paid_at);
@@ -180,8 +183,17 @@ function OrderDetails({ order, refreshing, onRefresh }: { order: Order; refreshi
             {order.pickup_slot ? t('order.readyAround', { time: formatSlotTime(order.pickup_slot) }) : t('order.asap')}
           </Text>
         </View>
-        {order.phone ? <Text style={type.caption}>{t('order.contact', { phone: order.phone })}</Text> : null}
+        {order.phone ? <Text style={type.caption}>{t('order.yourContact', { phone: order.phone })}</Text> : null}
         {order.notes ? <Text style={type.caption}>{t('order.notes', { notes: order.notes })}</Text> : null}
+        {supportPhone ? (
+          <Text
+            style={[type.caption, { color: colors.marigold }]}
+            onPress={() => void Linking.openURL(`tel:${supportPhone.replace(/\s+/g, '')}`)}
+            accessibilityRole="link"
+          >
+            {t('order.supportContact', { phone: supportPhone })}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.card}>

@@ -2627,6 +2627,31 @@ code {
 .gsi-material-button:disabled .gsi-material-button-icon {
   opacity: 38%;
 }
+
+/* Make the Google button sit cohesively with the app's pill buttons: match the
+   large-button height, pill radius and theme border token (Google permits shape
+   and width customization). Chrome, icon and label stay as documented above. */
+.signin-google {
+  width: 100%;
+}
+.signin-google .gsi-material-button {
+  width: 100%;
+  max-width: none;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  border-color: var(--color-border);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(31, 42, 68, 0.06));
+}
+.signin-google .gsi-material-button:hover:not(:disabled) {
+  border-color: var(--color-indigo);
+  box-shadow: 0 2px 8px rgba(31, 42, 68, 0.12);
+}
+.signin-google .gsi-material-button .gsi-material-button-contents {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
 .gsi-material-button:not(:disabled):active .gsi-material-button-state,
 .gsi-material-button:not(:disabled):focus .gsi-material-button-state {
   background-color: #303030;

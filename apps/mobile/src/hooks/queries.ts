@@ -6,12 +6,24 @@ import {
   fetchOrder,
   fetchOrderHistory,
   fetchTodaySchedule,
+  getAppSetting,
+  SETTING_DEFAULTS,
 } from '@darjeeling/shared';
 import type { Menu } from '@darjeeling/shared/types';
 import { supabase } from '@/lib/supabase';
 
 export function useMenu() {
   return useQuery({ queryKey: ['menu'], queryFn: () => fetchMenu(supabase) });
+}
+
+/** A staff-editable business setting (e.g. the customer support phone). */
+export function useAppSetting(key: string) {
+  return useQuery({
+    queryKey: ['app-setting', key],
+    queryFn: () => getAppSetting(supabase, key),
+    staleTime: 5 * 60_000,
+    placeholderData: SETTING_DEFAULTS[key] ?? null,
+  });
 }
 
 /** One menu item. Shows instantly from the cached menu, then refreshes in the background. */

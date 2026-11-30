@@ -152,6 +152,25 @@ Until the apps are published, store buttons show **"Coming soon"** (URLs are `#`
 
 ---
 
+## 9. Email receipts
+
+When an order is paid, the customer is emailed their receipt (the receipt content in the email body). The send happens in the single paid path, `supabase/functions/_shared/markPaid.ts`, as a best-effort step — a mail failure never fails the payment.
+
+**Local (default):** with no `RESEND_API_KEY`, receipts are delivered to the local **Inbucket** mailbox over SMTP. View them at http://localhost:54324 after paying a test order (run `pnpm supabase:functions`).
+
+**Production (Resend):**
+
+1. Create a [Resend](https://resend.com) API key and verify your sending domain.
+2. Set the Edge Function secrets:
+   ```bash
+   supabase secrets set RESEND_API_KEY=re_... RECEIPT_FROM_EMAIL="Darjeeling Momo <receipts@yourdomain.co.nz>"
+   ```
+3. Admin → Setup shows **Email receipts** as ✅ Connected once `RESEND_API_KEY` is set.
+
+The customer support phone printed on the order screen is edited in **Admin → Setup → Business settings** (stored in the `app_settings` table, default `0278024729`).
+
+---
+
 ## Renaming the business
 
 The working name lives in **one** place: `NEXT_PUBLIC_APP_NAME` / `EXPO_PUBLIC_APP_NAME` (default in `packages/shared/src/config.ts`). Change it there — no code changes.

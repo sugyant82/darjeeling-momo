@@ -131,4 +131,9 @@ values (
   'https://maps.google.com/?q=Otara+Flea+Market',
   '10:00', '20:00', 15, 10, false
 )
-on conflict (date) do nothing;
+on conflict do nothing;
+
+-- Business settings staff can adjust in Admin (customer support phone).
+insert into public.app_settings (key, value) values
+  ('support_phone', '0278024729')
+on conflict (key) do nothing;

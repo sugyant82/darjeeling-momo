@@ -46,6 +46,8 @@ export default function CheckoutPage() {
 
 function CheckoutForm({ userId }: { userId: string }) {
   const { t } = useT();
+  const { user } = useAuth();
+  const email = user?.email ?? '';
   const supabase = getBrowserSupabase();
   const router = useRouter();
   const toast = useToast();
@@ -122,6 +124,14 @@ function CheckoutForm({ userId }: { userId: string }) {
 
   async function submit() {
     if (!selected) return;
+    if (!email) {
+      toast.show(t('checkout.emailRequired'), 'error');
+      return;
+    }
+    if (!phone.trim()) {
+      toast.show(t('checkout.addPhone'), 'error');
+      return;
+    }
     const pickup =
       mode === 'asap'
         ? { pickupSlotIso: availableSlots[0]?.startIso ?? null, pickupAsap: true }
@@ -246,6 +256,11 @@ function CheckoutForm({ userId }: { userId: string }) {
                 required
               />
             </div>
+            {email ? (
+              <span className="muted">{t('checkout.receiptTo', { email })}</span>
+            ) : (
+              <div className="banner banner-warn">{t('checkout.emailRequired')}</div>
+            )}
             <div className="field">
               <label htmlFor="notes">{t('checkout.notes')}</label>
               <textarea
@@ -276,7 +291,7 @@ function CheckoutForm({ userId }: { userId: string }) {
             <button
               className="btn btn-primary btn-lg btn-block"
               onClick={submit}
-              disabled={!canOrder || submitting || !phone}
+              disabled={!canOrder || submitting || !phone.trim() || !email}
             >
               {submitting ? t('checkout.starting') : t('checkout.pay', { price: formatNZD(cart.totals.totalCents) })}
             </button>

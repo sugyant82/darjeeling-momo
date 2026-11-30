@@ -2,6 +2,21 @@ import { formatNZD } from './money';
 import { formatSlotTime } from './time';
 import type { Order } from './types/index';
 
+/**
+ * Customer-facing payment method label. Shows the card brand (capitalised) and
+ * last four digits when available, otherwise a generic "Credit Card". Never
+ * surfaces the payment backend (stripe/mock).
+ */
+export function formatPaymentMethod(
+  cardBrand: string | null | undefined,
+  cardLast4: string | null | undefined,
+): string {
+  const brand = cardBrand
+    ? cardBrand.charAt(0).toUpperCase() + cardBrand.slice(1)
+    : 'Credit Card';
+  return cardLast4 ? `${brand} •••• ${cardLast4}` : brand;
+}
+
 /** Escape a string for safe interpolation into the receipt HTML. */
 function esc(value: string | null | undefined): string {
   if (!value) return '';
@@ -37,9 +52,10 @@ function formatDateTime(iso: string | null | undefined): string {
 export function buildReceiptHtml(order: Order, appName: string, tagline: string): string {
   const paidLabel = order.paid_at ? formatDateTime(order.paid_at) : null;
   const pickup = order.pickup_slot ? formatSlotTime(order.pickup_slot) : 'As soon as possible';
-  const method = order.payment_provider
-    ? order.payment_provider.charAt(0).toUpperCase() + order.payment_provider.slice(1)
-    : 'Card';
+  // Customer-facing payment method: never expose the backend provider
+  // ("stripe"/"mock"). Show the card brand + last four when captured, otherwise
+  // a generic "Credit Card".
+  const method = formatPaymentMethod(order.card_brand, order.card_last4);
 
   const rows = order.items
     .map((it) => {

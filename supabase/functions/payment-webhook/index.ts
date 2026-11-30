@@ -41,10 +41,26 @@ Deno.serve(async (req) => {
       const intent = event.data.object as Stripe.PaymentIntent;
       const orderId = intent.metadata?.orderId;
       if (orderId) {
+        // Pull the card brand + last four from the charge, for the receipt.
+        let cardBrand: string | null = null;
+        let cardLast4: string | null = null;
+        try {
+          const chargeId = intent.latest_charge as string | null;
+          if (chargeId) {
+            const charge = await stripe.charges.retrieve(chargeId);
+            const card = (charge.payment_method_details as any)?.card;
+            cardBrand = card?.brand ?? null;
+            cardLast4 = card?.last4 ?? null;
+          }
+        } catch (cardErr) {
+          console.error('Could not read card details', cardErr);
+        }
         await markOrderPaid(admin, {
           orderId,
           provider: 'stripe',
           paymentIntentId: intent.id,
+          cardBrand,
+          cardLast4,
         });
       }
     } else if (event.type === 'payment_intent.payment_failed') {

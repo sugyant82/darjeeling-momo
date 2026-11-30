@@ -31,6 +31,7 @@ export interface IntegrationsStatus {
   googleAuth: ServiceReport;
   appleAuth: ServiceReport & { available: boolean };
   payments: ServiceReport & { provider: PaymentProvider };
+  email: ServiceReport;
   push: ServiceReport;
   hosting: ServiceReport;
   appLinks: ServiceReport;
@@ -95,6 +96,8 @@ export function resolveIntegrations(env: Env): IntegrationsStatus {
   const paymentsReal = !forceLocal && Boolean(stripePublishable || stripeSecret);
   const provider: PaymentProvider = paymentsReal ? 'stripe' : 'mock';
 
+  const emailReal = !forceLocal && truthy(pick(env, 'RESEND_API_KEY'));
+
   const easProjectId = pick(env, 'EXPO_PUBLIC_EAS_PROJECT_ID');
   const pushReal = !forceLocal && truthy(easProjectId);
 
@@ -142,6 +145,14 @@ export function resolveIntegrations(env: Env): IntegrationsStatus {
       ],
       guide: '#4-stripe',
     },
+    email: {
+      connected: emailReal,
+      detail: emailReal
+        ? 'Resend (order receipt emails)'
+        : 'Local mailbox (Inbucket) — receipts go to the local inbox in dev',
+      envKeys: ['RESEND_API_KEY', 'RECEIPT_FROM_EMAIL'],
+      guide: '#9-email-receipts',
+    },
     push: {
       connected: pushReal,
       detail: pushReal
@@ -172,6 +183,7 @@ export function integrationRows(status: IntegrationsStatus) {
     { key: 'Google sign-in', report: status.googleAuth },
     { key: 'Sign in with Apple (iOS)', report: status.appleAuth },
     { key: 'Payments', report: status.payments },
+    { key: 'Email receipts', report: status.email },
     { key: 'Push notifications', report: status.push },
     { key: 'Hosting', report: status.hosting },
     { key: 'App store links', report: status.appLinks },

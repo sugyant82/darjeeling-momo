@@ -7,6 +7,7 @@ import { CheckCircle2, Download } from 'lucide-react';
 import {
   CUSTOMER_STEPS,
   STATUS_LABEL,
+  SETTING_KEYS,
   formatNZD,
   formatSlotTime,
   statusStepIndex,
@@ -16,7 +17,7 @@ import {
 import type { OrderRow } from '@darjeeling/shared/types';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { appName } from '@/lib/env';
-import { useOrder } from '@/hooks/queries';
+import { useOrder, useAppSetting } from '@/hooks/queries';
 import { openReceipt } from '@/lib/receipt';
 import { useT } from '@/lib/i18n';
 import { StatusBadge, Spinner, ErrorState } from '@/components/ui';
@@ -29,6 +30,7 @@ export default function OrderPage() {
   const supabase = getBrowserSupabase();
   const toast = useToast();
   const { data: order, isLoading, isError, refetch } = useOrder(orderId);
+  const { data: supportPhone } = useAppSetting(SETTING_KEYS.supportPhone);
   const [status, setStatus] = useState<OrderStatus | null>(null);
 
   useEffect(() => {
@@ -127,8 +129,13 @@ export default function OrderPage() {
         ) : (
           <span>{t('order.asap')}</span>
         )}
-        {order.phone ? <span className="muted">{t('order.contact', { phone: order.phone })}</span> : null}
+        {order.phone ? <span className="muted">{t('order.yourContact', { phone: order.phone })}</span> : null}
         {order.notes ? <span className="muted">{t('order.notes', { notes: order.notes })}</span> : null}
+        {supportPhone ? (
+          <a className="muted" href={`tel:${supportPhone.replace(/\s+/g, '')}`}>
+            {t('order.supportContact', { phone: supportPhone })}
+          </a>
+        ) : null}
       </div>
 
       <div className="card card-pad stack">

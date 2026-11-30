@@ -1,4 +1,5 @@
 import { integrationRows, resolveIntegrations, storeLinks } from '@darjeeling/shared';
+import { BusinessSettings } from './business-settings';
 
 export const metadata = { title: 'Integration status' };
 
@@ -11,6 +12,9 @@ export default function SetupPage() {
   return (
     <div className="stack">
       <h1>Integration status</h1>
+
+      <BusinessSettings />
+
       <p className="muted">
         Each service runs in real mode when its keys are present, and in local placeholder mode when
         they&apos;re missing. Mode: <strong>{status.mode}</strong>.

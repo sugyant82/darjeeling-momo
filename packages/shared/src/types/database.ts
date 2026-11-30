@@ -121,8 +121,18 @@ export type OrderRow = {
   total_cents: number;
   stripe_payment_intent_id: string | null;
   payment_provider: string | null;
+  /** Card brand (e.g. "visa") captured from Stripe; null in mock mode. */
+  card_brand: string | null;
+  /** Last four digits of the card captured from Stripe; null in mock mode. */
+  card_last4: string | null;
   paid_at: string | null;
   created_at: string;
+  updated_at: string;
+}
+
+export type AppSettingRow = {
+  key: string;
+  value: string | null;
   updated_at: string;
 }
 
@@ -206,6 +216,7 @@ export type Database = {
         ]
       >;
       locations_schedule: TableShape<LocationScheduleRow>;
+      app_settings: TableShape<AppSettingRow>;
       carts: TableShape<CartRow>;
       cart_items: TableShape<
         CartItemRow,

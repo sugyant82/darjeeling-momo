@@ -9,7 +9,9 @@ export { buildReceiptHtml };
  */
 export function openReceipt(order: Order, appName: string, tagline: string): boolean {
   const html = buildReceiptHtml(order, appName, tagline);
-  const win = window.open('', '_blank', 'noopener,noreferrer,width=800,height=900');
+  // NB: `noopener`/`noreferrer` would make window.open return null (per spec),
+  // and we need the handle to write the receipt into the new window.
+  const win = window.open('', '_blank', 'width=800,height=900');
   if (!win) return false;
   win.document.open();
   win.document.write(html);

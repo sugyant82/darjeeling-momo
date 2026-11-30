@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { font, radii } from '@/lib/theme';
+import { font, radii, useTheme } from '@/lib/theme';
 import { haptics } from '@/lib/haptics';
 
 /** Google's official "G" mark, drawn to their brand guidelines. */
@@ -43,7 +43,11 @@ export function GoogleButton({
   loading?: boolean;
   disabled?: boolean;
 }) {
+  const { colors: c, mode } = useTheme();
   const inactive = disabled || loading;
+  // White surface + official "G" stay per Google's guidelines; the border and
+  // radius follow the app theme so the button sits cohesively with the others.
+  const dark = mode === 'dark';
   return (
     <Pressable
       accessibilityRole="button"
@@ -55,7 +59,12 @@ export function GoogleButton({
         onPress();
       }}
       android_ripple={{ color: 'rgba(60,64,67,0.12)' }}
-      style={({ pressed }) => [s.button, pressed && !inactive && s.pressed, inactive && s.disabled]}
+      style={({ pressed }) => [
+        s.button,
+        { borderColor: dark ? 'rgba(255,255,255,0.22)' : c.border },
+        pressed && !inactive && s.pressed,
+        inactive && s.disabled,
+      ]}
     >
       {loading ? <ActivityIndicator color="#1f1f1f" /> : <GoogleG size={20} />}
       <Text style={s.label}>{title}</Text>
@@ -74,7 +83,6 @@ const s = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: '#ffffff',
     borderWidth: 1,
-    borderColor: '#747775',
   },
   pressed: { backgroundColor: '#f2f2f2' },
   disabled: { opacity: 0.6 },

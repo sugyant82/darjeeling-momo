@@ -11,8 +11,21 @@ import {
   fetchTodaySales,
   fetchTodaySchedule,
   fetchOrder,
+  getAppSetting,
+  SETTING_DEFAULTS,
 } from '@darjeeling/shared';
 import { getBrowserSupabase } from '@/lib/supabase/client';
+
+/** A staff-editable business setting (e.g. the customer support phone). */
+export function useAppSetting(key: string) {
+  const supabase = getBrowserSupabase();
+  return useQuery({
+    queryKey: ['app-setting', key],
+    queryFn: () => getAppSetting(supabase, key),
+    staleTime: 5 * 60_000,
+    placeholderData: SETTING_DEFAULTS[key] ?? null,
+  });
+}
 
 export function useMenu() {
   const supabase = getBrowserSupabase();

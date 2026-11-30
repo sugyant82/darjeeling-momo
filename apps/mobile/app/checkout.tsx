@@ -111,6 +111,8 @@ type SlotData = NonNullable<ReturnType<typeof useAvailableSlots>['data']>;
 function CheckoutForm({ userId, slotData }: { userId: string; slotData: SlotData }) {
   const { styles, type, colors: c, mode } = useTheme();
   const { t } = useT();
+  const { user } = useAuth();
+  const email = user?.email ?? '';
   const { noun: venue, nounCap: venueCap } = useVenue();
   const dark = mode === 'dark';
   const insets = useSafeAreaInsets();
@@ -151,9 +153,11 @@ function CheckoutForm({ userId, slotData }: { userId: string; slotData: SlotData
       ? t('checkout.allFull')
       : !phone.trim()
         ? t('checkout.addPhone')
-        : mode_ === 'scheduled' && !chosenSlot
-          ? t('checkout.chooseTimeError')
-          : null;
+        : !email
+          ? t('checkout.emailRequired')
+          : mode_ === 'scheduled' && !chosenSlot
+            ? t('checkout.chooseTimeError')
+            : null;
 
   function finish(orderId: string) {
     setPayment(null);
@@ -291,6 +295,9 @@ function CheckoutForm({ userId, slotData }: { userId: string; slotData: SlotData
               accessibilityLabel={t('checkout.phone')}
             />
           </Field>
+          {email ? (
+            <Text style={[type.caption, { marginTop: -4 }]}>{t('checkout.receiptTo', { email })}</Text>
+          ) : null}
           <Field label={t('checkout.notesOptional')} hint={`${notes.length}/500`}>
             <TextInput
               style={[styles.input, { minHeight: 90, paddingTop: 12, textAlignVertical: 'top' }]}
