@@ -30,18 +30,23 @@ import {
   Clock,
   CreditCard,
   MapPin,
+  MessageSquare,
   Navigation,
+  Phone,
   Plus,
+  Quote,
+  Snowflake,
+  Star,
   Timer,
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react-native';
-import { formatNZD, isOpenNow, zonedWallTimeToUtc } from '@darjeeling/shared';
+import { formatNZD, isOpenNow, SETTING_KEYS, zonedWallTimeToUtc } from '@darjeeling/shared';
 import type { LocationScheduleRow, MenuItem } from '@darjeeling/shared/types';
 import { colors, font, MAX_CONTENT_WIDTH, radii, shadows, tint, useTheme } from '@/lib/theme';
 import { useT, useVenue, type MsgKey } from '@/lib/i18n';
 import { appName } from '@/lib/env';
-import { useMenu, useTodaySchedule } from '@/hooks/queries';
+import { useAppSetting, useMenu, useTodaySchedule } from '@/hooks/queries';
 import { useNow } from '@/hooks/use-now';
 import { useAuth } from '@/state/auth';
 import { useIntroDelay } from '@/state/intro';
@@ -104,6 +109,8 @@ export default function HomeScreen() {
           <OrderAheadCard />
         </View>
         <Favourites items={menu.data} loading={menu.isLoading} />
+        <Reviews />
+        <Bulk />
         <Steps />
         <FooterCard />
       </ScrollView>
@@ -490,6 +497,148 @@ function FavouriteCard({ item }: { item: MenuItem }) {
   );
 }
 
+/**
+ * Real customer messages from our Facebook Marketplace listing. Quotes stay
+ * verbatim in every language — only the labels around them are translated.
+ * `name` is the customer's first name where given; otherwise we credit the listing.
+ */
+const REVIEWS: { quote: string; name?: string }[] = [
+  {
+    quote:
+      "Truly amazing!!! You got me the tastebuds of back home in India — honestly the best I've eaten in my whole life in NZ.",
+    name: 'Devesh',
+  },
+  {
+    quote: 'Rated five stars, didi — the best momo in Auckland. We will surely visit again!',
+    name: 'Tenzin',
+  },
+  {
+    quote:
+      "Thank you so much, it's really yummy! I was craving this today and finished the whole container — I'll order more next time.",
+    name: 'Ina',
+  },
+  {
+    quote: 'Momos were so tasty. We will definitely come back again. Thanks once again!',
+    name: 'Daisy',
+  },
+  {
+    quote: 'Thank you so much for the momos! They were very delicious. Definitely ordering again next time.',
+  },
+  {
+    quote: 'Really, the momos are so good and delicious — so yummy, I enjoyed every bite. I will definitely order again.',
+  },
+];
+
+function Stars({ size = 15 }: { size?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 2 }} accessibilityLabel="5 out of 5 stars">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star key={i} size={size} color={colors.marigold} fill={colors.marigold} />
+      ))}
+    </View>
+  );
+}
+
+const REVIEW_WIDTH = 280;
+
+function Reviews() {
+  const { t } = useT();
+  const { type } = useTheme();
+  return (
+    <View style={{ gap: 14 }}>
+      <SectionTitle kicker={t('reviews.kicker')} title={t('reviews.title')} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: -4 }}>
+        <Stars size={18} />
+        <Text style={type.h2}>5.0</Text>
+        <Text style={[type.caption, { flex: 1 }]}>{t('reviews.ratingLabel')}</Text>
+      </View>
+      <Text style={type.caption}>{t('reviews.subtitle')}</Text>
+      <FlatList
+        horizontal
+        data={REVIEWS}
+        keyExtractor={(_, i) => String(i)}
+        renderItem={({ item }) => <ReviewCard review={item} />}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={REVIEW_WIDTH + 14}
+        decelerationRate="fast"
+        contentContainerStyle={{ gap: 14, paddingHorizontal: PAD, paddingVertical: 4 }}
+        style={{ marginHorizontal: -PAD }}
+      />
+    </View>
+  );
+}
+
+function ReviewCard({ review }: { review: { quote: string; name?: string } }) {
+  const { styles, type } = useTheme();
+  const { t } = useT();
+  return (
+    <View style={[styles.card, { width: REVIEW_WIDTH, gap: 10 }]}>
+      <Quote size={26} color={colors.marigold} style={{ position: 'absolute', top: 14, right: 14, opacity: 0.22 }} />
+      <Stars />
+      <Text style={[type.body, { flex: 1 }]}>{review.quote}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
+        <View style={s.reviewAvatar}>
+          <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.cream }}>
+            {review.name ? review.name.charAt(0).toUpperCase() : '★'}
+          </Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={type.bodyBold} numberOfLines={1}>
+            {review.name ?? t('reviews.via')}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.tealeaf }} />
+            <Text style={[type.caption, { color: colors.tealeaf }]}>{t('reviews.verified')}</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** Bulk frozen-momo orders: no online checkout — customers contact the kitchen directly. */
+function Bulk() {
+  const { t } = useT();
+  const { styles, type, colors: c } = useTheme();
+  const { data: supportPhone } = useAppSetting(SETTING_KEYS.supportPhone);
+  const tel = supportPhone ? supportPhone.replace(/\s+/g, '') : null;
+  return (
+    <View style={[styles.card, { padding: 0, gap: 0, overflow: 'hidden' }]}>
+      <View>
+        <FoodImage url="/images/frozen-bulk.jpg" size={{ width: '100%', height: 180 }} radius={0} />
+        <View style={s.bulkBadge}>
+          <Snowflake size={14} color="#9FD0E8" />
+          <Text style={s.bulkBadgeText}>{t('bulk.minBadge')}</Text>
+        </View>
+      </View>
+      <View style={{ padding: 18, gap: 10 }}>
+        <Text style={type.kicker}>{t('bulk.kicker')}</Text>
+        <Text style={type.h2}>{t('bulk.title')}</Text>
+        <Text style={type.body}>{t('bulk.body')}</Text>
+        <Text style={type.caption}>{t('bulk.detail')}</Text>
+        {tel ? (
+          <View style={{ gap: 10, marginTop: 4 }}>
+            <Button
+              title={`${t('bulk.cta')}  ·  ${supportPhone}`}
+              variant="action"
+              icon={<Phone size={18} color={colors.indigo} />}
+              onPress={() => void Linking.openURL(`tel:${tel}`)}
+              style={{ alignSelf: 'stretch' }}
+            />
+            <Button
+              title={t('bulk.msgCta')}
+              variant="soft"
+              icon={<MessageSquare size={18} color={c.text} />}
+              onPress={() => void Linking.openURL(`sms:${tel}`)}
+              style={{ alignSelf: 'stretch' }}
+            />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 const STEPS: { Icon: LucideIcon; titleKey: MsgKey; bodyKey: MsgKey }[] = [
   { Icon: UtensilsCrossed, titleKey: 'home.step1Title', bodyKey: 'home.step1Body' },
   { Icon: CreditCard, titleKey: 'home.step2Title', bodyKey: 'home.step2Body' },
@@ -662,6 +811,28 @@ const s = StyleSheet.create({
     ...shadows.action,
   },
   stepNum: { fontFamily: font.display, fontSize: 40, lineHeight: 46, color: 'rgba(232,163,61,0.4)' },
+  reviewAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.indigo,
+  },
+  bulkBadge: {
+    position: 'absolute',
+    left: 14,
+    bottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: radii.pill,
+    backgroundColor: colors.indigo,
+    ...shadows.card,
+  },
+  bulkBadgeText: { fontFamily: font.semibold, fontSize: 13, color: colors.cream },
   footer: {
     backgroundColor: colors.indigo,
     borderRadius: radii.xl,
