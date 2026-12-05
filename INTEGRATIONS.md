@@ -62,9 +62,11 @@ Required by **App Store Review Guideline 4.8** because the app offers Google sig
 1. Apple Developer → Certificates, Identifiers & Profiles → enable **Sign in with Apple** for your App ID (`nz.co.darjeelingmomo.app`).
 2. Create a **Services ID** and a **Sign in with Apple key**; note the Team ID, Key ID and Services ID.
 3. In Supabase → Authentication → Providers → **Apple**: enable and fill those in. Redirect: `https://<project-ref>.supabase.co/auth/v1/callback`.
-4. Flip the flag: `EXPO_PUBLIC_APPLE_AUTH_ENABLED=true` (shows the Apple button on iOS, and adds the `expo-apple-authentication` plugin).
-5. Rebuild the iOS app with EAS (native capability change).
-6. **Test:** on iOS, "Continue with Apple" signs you in.
+4. Flip the flag: `EXPO_PUBLIC_APPLE_AUTH_ENABLED=true` in `apps/mobile/.env` **and every EAS profile in `eas.json`** (shows the official Apple button on iOS, turns on the `usesAppleSignIn` entitlement and the `expo-apple-authentication` plugin).
+5. Rebuild the iOS app with EAS (native capability change — not Expo Go). Use a `dev`/`preview`/`production` build or TestFlight.
+6. **Test:** on a real iOS device, tap the black "Sign in with Apple" button → the native sheet appears → you're signed in. `/admin/setup` shows Apple ✅.
+
+**How it works:** iOS uses the **native** Sign in with Apple sheet (`expo-apple-authentication` → `supabase.auth.signInWithIdToken`), not a browser. Apple only returns the user's name on the **first** sign-in, which we capture then. The button is hidden on Android and until the flag is on.
 
 **Keys:** `EXPO_PUBLIC_APPLE_AUTH_ENABLED` (+ provider config in Supabase).
 

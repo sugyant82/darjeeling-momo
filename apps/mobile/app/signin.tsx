@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { Mail } from 'lucide-react-native';
 import { devMagicLink, devSignIn, signInWithGoogle } from '@darjeeling/shared';
 import { supabase } from '@/lib/supabase';
@@ -26,13 +27,14 @@ function safeNext(next: string | undefined): string | undefined {
 }
 
 export default function SignInScreen() {
-  const { styles, type, colors: c } = useTheme();
+  const { styles, type, colors: c, mode } = useTheme();
   const { t } = useT();
   const toast = useToast();
   const params = useLocalSearchParams<{ next?: string }>();
   const next = safeNext(params.next);
   const googleReal = integrations.googleAuth.connected;
-  const appleAvailable = integrations.appleAuth.available;
+  // Sign in with Apple is iOS-only (native sheet). Hidden until Apple keys are set + flag on.
+  const appleOnIos = integrations.appleAuth.available && Platform.OS === 'ios';
   const [showDev, setShowDev] = useState(!googleReal);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -51,17 +53,12 @@ export default function SignInScreen() {
     else router.replace((next ?? '/') as never);
   }
 
-  async function oauth(provider: 'google' | 'apple') {
+  async function oauth(provider: 'google') {
     setBusy(provider);
     setNotice(null);
     try {
       const redirectTo = Linking.createURL('/auth/callback');
-      const url =
-        provider === 'google'
-          ? (await signInWithGoogle(supabase, redirectTo)).url
-          : (
-              await supabase.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo, skipBrowserRedirect: true } })
-            ).data.url;
+      const { url } = await signInWithGoogle(supabase, redirectTo);
       if (!url) throw new Error('No sign-in URL');
       const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
       if (result.type !== 'success') return;
@@ -71,7 +68,44 @@ export default function SignInScreen() {
       if (error) throw error;
       done();
     } catch {
-      setNotice({ kind: 'error', text: t('signin.oauthFailed', { provider: provider === 'google' ? 'Google' : 'Apple' }) });
+      setNotice({ kind: 'error', text: t('signin.oauthFailed', { provider: 'Google' }) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /**
+   * Native "Sign in with Apple" (iOS): the system sheet returns an identity token
+   * we hand straight to Supabase — no browser round-trip. Apple only sends the
+   * user's name on the FIRST sign-in, so we capture it then for their profile.
+   */
+  async function appleNative() {
+    if (busy) return;
+    setBusy('apple');
+    setNotice(null);
+    try {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+      });
+      if (!credential.identityToken) throw new Error('No identity token');
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: 'apple',
+        token: credential.identityToken,
+      });
+      if (error) throw error;
+      const fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+      if (fullName) await supabase.auth.updateUser({ data: { full_name: fullName } }).catch(() => {});
+      done();
+    } catch (e) {
+      // The user tapping Cancel on the Apple sheet is not an error.
+      if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return;
+      setNotice({ kind: 'error', text: t('signin.oauthFailed', { provider: 'Apple' }) });
     } finally {
       setBusy(null);
     }
@@ -136,15 +170,23 @@ export default function SignInScreen() {
           disabled={busy !== null}
           onPress={() => (googleReal ? oauth('google') : setShowDev(true))}
         />
-        {appleAvailable ? (
-          <Button
-            title={t('signin.apple')}
-            variant="outline"
-            size="lg"
-            loading={busy === 'apple'}
-            disabled={busy !== null}
-            onPress={() => oauth('apple')}
-          />
+        {appleOnIos ? (
+          busy === 'apple' ? (
+            // Official Apple button has no loading state; show our spinner while the token is exchanged.
+            <Button title={t('signin.apple')} variant="outline" size="lg" loading disabled onPress={() => {}} />
+          ) : (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+              buttonStyle={
+                mode === 'dark'
+                  ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                  : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+              }
+              cornerRadius={28}
+              style={{ height: 56, width: '100%' }}
+              onPress={appleNative}
+            />
+          )
         ) : null}
 
         {showDev && !googleReal ? (
