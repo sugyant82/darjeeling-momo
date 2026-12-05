@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Mango lassi in a tall glass">
+  <defs>
+    <linearGradient id="ml-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f4ecdb"/>
+    </linearGradient>
+    <linearGradient id="ml-lassi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf6b"/>
+      <stop offset="1" stop-color="#f3a93a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#ml-bg)"/>
+  <ellipse cx="200" cy="258" rx="92" ry="18" fill="#1f2a44" opacity="0.12"/>
+  <!-- glass -->
+  <path d="M150 84 h100 l-10 160 a16 16 0 0 1 -16 14 h-48 a16 16 0 0 1 -16 -14 Z"
+        fill="#ffffff" stroke="#e4dccb" stroke-width="3" opacity="0.65"/>
+  <!-- lassi fill -->
+  <path d="M154 104 h92 l-9 140 a16 16 0 0 1 -15 13 h-44 a16 16 0 0 1 -15 -13 Z" fill="url(#ml-lassi)"/>
+  <!-- surface -->
+  <ellipse cx="200" cy="104" rx="46" ry="10" fill="#ffe0a0"/>
+  <ellipse cx="200" cy="104" rx="46" ry="10" fill="none" stroke="#e8a33d" stroke-width="2" opacity="0.6"/>
+  <!-- glass highlight -->
+  <path d="M166 120 l-7 116" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  <!-- mango cubes garnish -->
+  <rect x="180" y="86" width="16" height="16" rx="3" transform="rotate(-14 188 94)" fill="#f59b2e" stroke="#c87a1c" stroke-width="1.5"/>
+  <rect x="206" y="88" width="14" height="14" rx="3" transform="rotate(10 213 95)" fill="#ffb94d" stroke="#c87a1c" stroke-width="1.5"/>
+  <!-- mint -->
+  <path d="M224 84 q10 -14 22 -8 q-4 14 -22 8 Z" fill="#3e6b48"/>
+  <!-- straw -->
+  <rect x="214" y="58" width="9" height="56" rx="4" transform="rotate(12 218 86)" fill="#c2412d"/>
+  <rect x="214" y="58" width="9" height="56" rx="4" transform="rotate(12 218 86)" fill="#ffffff" opacity="0.25"/>
+</svg>

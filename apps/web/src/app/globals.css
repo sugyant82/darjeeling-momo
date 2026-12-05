@@ -1557,6 +1557,216 @@ img {
   scale: 1.08;
 }
 
+/* Customer reviews */
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--color-marigold);
+}
+.stars svg {
+  fill: currentColor;
+}
+.reviews-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: -8px;
+}
+.reviews-rating strong {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--text);
+}
+.reviews-rating .muted {
+  font-size: var(--text-label);
+}
+.reviews-subtitle {
+  margin: 8px 0 clamp(16px, 2.4vw, 24px);
+  max-width: 54ch;
+}
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .reviews-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .reviews-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.review-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 24px 22px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    border-color 0.3s ease;
+}
+.review-card:hover {
+  translate: 0 -4px;
+  box-shadow: var(--shadow-lift);
+  border-color: rgba(232, 163, 61, 0.6);
+}
+.review-quote-mark {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  color: var(--color-marigold);
+  opacity: 0.28;
+  z-index: -1;
+}
+.review-card blockquote {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--text);
+}
+.review-by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.review-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+  color: var(--color-cream);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+.review-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.review-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.review-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-caption);
+  color: var(--color-tealeaf);
+}
+.review-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-tealeaf);
+}
+
+/* Bulk frozen-momo orders */
+.bulk-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 760px) {
+  .bulk-card {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: stretch;
+  }
+}
+.bulk-media {
+  position: relative;
+  min-height: 220px;
+  background-size: cover;
+  background-position: center;
+}
+.bulk-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(31, 42, 68, 0) 40%, rgba(31, 42, 68, 0.28));
+}
+.bulk-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+  color: var(--color-cream);
+  font-size: var(--text-label);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+.bulk-badge svg {
+  color: #9fd0e8;
+}
+.bulk-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(24px, 3.4vw, 40px);
+}
+.bulk-body h2 {
+  font-size: clamp(26px, 3.4vw, 36px);
+  letter-spacing: -0.01em;
+}
+.bulk-body p {
+  margin: 0;
+}
+.bulk-detail {
+  font-size: var(--text-label);
+}
+.bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.bulk-actions .btn {
+  gap: 8px;
+}
+.bulk-phone {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding-left: 10px;
+  margin-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+
 /* 404 */
 .not-found {
   align-items: center;

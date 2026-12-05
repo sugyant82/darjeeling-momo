@@ -8,14 +8,19 @@ import {
   Clock,
   CreditCard,
   MapPin,
+  MessageSquare,
+  Phone,
+  Quote,
   Smartphone,
+  Snowflake,
+  Star,
   Timer,
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
-import { isOpenNow, zonedWallTimeToUtc } from '@darjeeling/shared';
+import { isOpenNow, SETTING_KEYS, zonedWallTimeToUtc } from '@darjeeling/shared';
 import type { LocationScheduleRow, MenuItem } from '@darjeeling/shared/types';
-import { useMenu, useTodaySchedule } from '@/hooks/queries';
+import { useAppSetting, useMenu, useTodaySchedule } from '@/hooks/queries';
 import { useNow } from '@/hooks/use-now';
 import { useT, useVenue, type MsgKey } from '@/lib/i18n';
 import { usePrefs } from '@/components/prefs-context';
@@ -47,6 +52,8 @@ export default function HomePage() {
           <Bento />
         </section>
         <Favourites onOpen={setActive} />
+        <Reviews />
+        <Bulk />
         <Steps />
       </div>
       {active ? <ItemSheet item={active} onClose={() => setActive(null)} /> : null}
@@ -289,6 +296,122 @@ function Favourites({ onOpen }: { onOpen: (item: MenuItem) => void }) {
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * Real customer messages from our Facebook Marketplace listing. Quotes are kept
+ * verbatim (lightly tidied for spelling) in every language — only the surrounding
+ * labels are translated. `name` is the customer's first name where they gave one;
+ * where none was shown we attribute to the Marketplace listing instead.
+ */
+const REVIEWS: { quote: string; name?: string }[] = [
+  {
+    quote:
+      "Truly amazing!!! You got me the tastebuds of back home in India — honestly the best I've eaten in my whole life in NZ.",
+    name: 'Devesh',
+  },
+  {
+    quote: 'Rated five stars, didi — the best momo in Auckland. We will surely visit again!',
+    name: 'Tenzin',
+  },
+  {
+    quote:
+      "Thank you so much, it's really yummy! I was craving this today and finished the whole container — I'll order more next time.",
+    name: 'Ina',
+  },
+  {
+    quote: 'Momos were so tasty. We will definitely come back again. Thanks once again!',
+    name: 'Daisy',
+  },
+  {
+    quote: 'Thank you so much for the momos! They were very delicious. Definitely ordering again next time.',
+  },
+  {
+    quote: 'Really, the momos are so good and delicious — so yummy, I enjoyed every bite. I will definitely order again.',
+  },
+];
+
+function Stars({ label }: { label?: string }) {
+  return (
+    <span className="stars" role="img" aria-label={label ?? '5 out of 5 stars'}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star key={i} size={16} aria-hidden="true" />
+      ))}
+    </span>
+  );
+}
+
+function Reviews() {
+  const { t } = useT();
+  return (
+    <section className="home-section reveal-scroll" aria-labelledby="reviews-title">
+      <SectionHead id="reviews-title" kicker={t('reviews.kicker')} title={t('reviews.title')} />
+      <div className="reviews-rating">
+        <Stars label={t('reviews.ratingLabel')} />
+        <strong>5.0</strong>
+        <span className="muted">{t('reviews.ratingLabel')}</span>
+      </div>
+      <p className="reviews-subtitle muted">{t('reviews.subtitle')}</p>
+      <div className="reviews-grid">
+        {REVIEWS.map((r, i) => (
+          <figure key={i} className="review-card" style={{ '--i': Math.min(i, 8) } as CSSProperties}>
+            <Quote className="review-quote-mark" size={28} aria-hidden="true" />
+            <Stars />
+            <blockquote>{r.quote}</blockquote>
+            <figcaption className="review-by">
+              <span className="review-avatar" aria-hidden="true">
+                {r.name ? r.name.charAt(0) : '★'}
+              </span>
+              <span className="review-meta">
+                <span className="review-name">{r.name ?? t('reviews.via')}</span>
+                <span className="review-tag">{t('reviews.verified')}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Bulk frozen-momo orders: no online checkout — customers contact the kitchen directly. */
+function Bulk() {
+  const { t } = useT();
+  const { data: supportPhone } = useAppSetting(SETTING_KEYS.supportPhone);
+  const tel = supportPhone ? supportPhone.replace(/\s+/g, '') : null;
+  return (
+    <section className="home-section reveal-scroll" aria-labelledby="bulk-title">
+      <div className="bulk-card">
+        <div
+          className="bulk-media"
+          role="img"
+          aria-label={t('bulk.title')}
+          style={{ backgroundImage: 'url(/images/frozen-bulk.jpg)' }}
+        >
+          <span className="bulk-badge">
+            <Snowflake size={15} aria-hidden="true" /> {t('bulk.minBadge')}
+          </span>
+        </div>
+        <div className="bulk-body">
+          <p className="kicker">{t('bulk.kicker')}</p>
+          <h2 id="bulk-title">{t('bulk.title')}</h2>
+          <p>{t('bulk.body')}</p>
+          <p className="muted bulk-detail">{t('bulk.detail')}</p>
+          {tel ? (
+            <div className="bulk-actions">
+              <a href={`tel:${tel}`} className="btn btn-action btn-lg">
+                <Phone size={18} aria-hidden="true" /> {t('bulk.cta')}
+                <span className="bulk-phone">{supportPhone}</span>
+              </a>
+              <a href={`sms:${tel}`} className="btn btn-soft btn-lg">
+                <MessageSquare size={18} aria-hidden="true" /> {t('bulk.msgCta')}
+              </a>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

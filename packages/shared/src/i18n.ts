@@ -95,6 +95,24 @@ export const en = {
   'home.m3': 'Order ahead, skip the queue',
   'home.m4': 'Steamed fresh in Auckland',
 
+  // Customer reviews (quotes stay verbatim; only this chrome is translated).
+  'reviews.kicker': 'Kind words',
+  'reviews.title': 'Loved across Auckland',
+  'reviews.subtitle': 'Real messages from our Facebook Marketplace customers.',
+  'reviews.ratingLabel': 'Rated 5 stars on Facebook Marketplace',
+  'reviews.via': 'Facebook Marketplace',
+  'reviews.verified': 'Verified order',
+
+  // Bulk frozen-momo orders.
+  'bulk.kicker': 'Feeding a crowd?',
+  'bulk.title': 'Bulk frozen momos',
+  'bulk.body':
+    'Party, puja or office shout — order our handmade momos frozen by the hundred and steam them fresh whenever you like.',
+  'bulk.minBadge': 'Minimum 100 momos per order',
+  'bulk.detail': 'Message or call the number below and we’ll sort out the details with you.',
+  'bulk.cta': 'Call to order',
+  'bulk.msgCta': 'Message us',
+
   // Menu.
   'menu.title': 'Menu',
   'menu.sampleNote': 'Sample menu - prices are GST-inclusive.',
@@ -396,6 +414,22 @@ export const hi: Dict = {
   'home.m3': 'पहले से ऑर्डर करें, लाइन छोड़ें',
   'home.m4': 'ऑकलैंड में ताज़ा भाप में पका',
 
+  'reviews.kicker': 'प्यारे शब्द',
+  'reviews.title': 'ऑकलैंड भर में पसंदीदा',
+  'reviews.subtitle': 'हमारे फेसबुक मार्केटप्लेस ग्राहकों के असली संदेश।',
+  'reviews.ratingLabel': 'फेसबुक मार्केटप्लेस पर 5 स्टार रेटिंग',
+  'reviews.via': 'फेसबुक मार्केटप्लेस',
+  'reviews.verified': 'सत्यापित ऑर्डर',
+
+  'bulk.kicker': 'बहुत सारे लोगों के लिए?',
+  'bulk.title': 'थोक फ्रोज़न मोमो',
+  'bulk.body':
+    'पार्टी, पूजा या ऑफिस दावत — हमारे हाथ से बने मोमो सैकड़ों की संख्या में फ्रोज़न मंगवाएँ और जब चाहें ताज़ा भाप में पकाएँ।',
+  'bulk.minBadge': 'न्यूनतम ऑर्डर 100 मोमो',
+  'bulk.detail': 'नीचे दिए नंबर पर कॉल या मैसेज करें, हम आपके साथ बाकी बातें तय कर लेंगे।',
+  'bulk.cta': 'ऑर्डर के लिए कॉल करें',
+  'bulk.msgCta': 'हमें मैसेज करें',
+
   'menu.title': 'मेन्यू',
   'menu.sampleNote': 'नमूना मेन्यू - कीमतें GST सहित हैं।',
   'menu.loading': 'मेन्यू लोड हो रहा है…',
@@ -682,6 +716,22 @@ export const ne: Dict = {
   'home.m2': 'हिमाली स्ट्रिट डम्प्लिङ',
   'home.m3': 'पहिल्यै अर्डर गर्नुहोस्, लाइन छोड्नुहोस्',
   'home.m4': 'अकल्यान्डमा ताजै बाफमा पकाइएको',
+
+  'reviews.kicker': 'माया भरिएका शब्दहरू',
+  'reviews.title': 'अकल्यान्डभरि मनपराइएको',
+  'reviews.subtitle': 'हाम्रा फेसबुक मार्केटप्लेस ग्राहकहरूका वास्तविक सन्देशहरू।',
+  'reviews.ratingLabel': 'फेसबुक मार्केटप्लेसमा ५ तारे मूल्याङ्कन',
+  'reviews.via': 'फेसबुक मार्केटप्लेस',
+  'reviews.verified': 'प्रमाणित अर्डर',
+
+  'bulk.kicker': 'धेरै जनाका लागि?',
+  'bulk.title': 'थोक फ्रोजन मोमो',
+  'bulk.body':
+    'पार्टी, पूजा वा अफिस भोज — हाम्रा हातले बनाइएका मोमो सयौंको संख्यामा फ्रोजन मगाउनुहोस् र जहिले मन लाग्यो ताजै बाफमा पकाउनुहोस्।',
+  'bulk.minBadge': 'न्यूनतम अर्डर १०० मोमो',
+  'bulk.detail': 'तलको नम्बरमा कल वा म्यासेज गर्नुहोस्, हामी बाँकी कुरा तपाईंसँग मिलाउँछौं।',
+  'bulk.cta': 'अर्डरका लागि कल गर्नुहोस्',
+  'bulk.msgCta': 'हामीलाई म्यासेज गर्नुहोस्',
 
   'menu.title': 'मेनु',
   'menu.sampleNote': 'नमुना मेनु - मूल्यहरू GST सहित छन्।',

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Veg jhol momo in spiced broth">
+  <defs>
+    <linearGradient id="jv-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#eef2e6"/>
+    </linearGradient>
+    <radialGradient id="jv-broth" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#e79a2f"/>
+      <stop offset="0.72" stop-color="#c2612d"/>
+      <stop offset="1" stop-color="#9c4a24"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#jv-bg)"/>
+  <g fill="none" stroke="#bcc49f" stroke-width="5" stroke-linecap="round" opacity="0.5">
+    <path d="M168 86 q-14 -18 0 -36 q14 -18 0 -36"/>
+    <path d="M232 86 q14 -18 0 -36 q-14 -18 0 -36"/>
+  </g>
+  <ellipse cx="200" cy="208" rx="128" ry="26" fill="#1f2a44" opacity="0.12"/>
+  <path d="M78 148 a122 122 0 0 0 244 0 Z" fill="#ffffff" stroke="#e4dccb" stroke-width="3"/>
+  <ellipse cx="200" cy="148" rx="122" ry="34" fill="#ffffff" stroke="#e4dccb" stroke-width="3"/>
+  <ellipse cx="200" cy="150" rx="106" ry="28" fill="url(#jv-broth)"/>
+  <g fill="#ffe8bf" opacity="0.85">
+    <circle cx="150" cy="148" r="2.4"/><circle cx="246" cy="142" r="2.4"/>
+    <circle cx="210" cy="160" r="2.2"/><circle cx="178" cy="138" r="2"/>
+    <circle cx="226" cy="158" r="2.2"/><circle cx="162" cy="160" r="2"/>
+  </g>
+  <!-- green pea / veg flecks -->
+  <g fill="#3e6b48" opacity="0.9">
+    <circle cx="168" cy="152" r="2.6"/><circle cx="236" cy="150" r="2.6"/><circle cx="200" cy="162" r="2.4"/>
+  </g>
+  <g stroke="#7a8a3e" stroke-width="2.5">
+    <path d="M150 150 q14 -26 42 -8 q-4 20 -24 22 q-18 0 -18 -14 Z" fill="#eadfae"/>
+    <path d="M206 152 q16 -24 44 -6 q-4 20 -24 22 q-20 0 -20 -16 Z" fill="#e3d8a3"/>
+  </g>
+  <g fill="none" stroke="#b6a752" stroke-width="2" opacity="0.8">
+    <path d="M160 142 q6 6 12 2 M172 140 q6 6 12 2"/>
+    <path d="M216 144 q6 6 12 2 M228 142 q6 6 12 2"/>
+  </g>
+  <circle cx="196" cy="134" r="4" fill="#3e6b48"/>
+  <circle cx="204" cy="130" r="3.4" fill="#4e7d57"/>
+  <circle cx="188" cy="138" r="3" fill="#3e6b48"/>
+</svg>

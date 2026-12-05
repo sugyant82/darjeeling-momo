@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Masala chai, spiced milk tea">
+  <defs>
+    <linearGradient id="mc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f4ecdb"/>
+    </linearGradient>
+    <linearGradient id="mc-tea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a86b"/>
+      <stop offset="1" stop-color="#b9823f"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#mc-bg)"/>
+  <!-- steam -->
+  <g fill="none" stroke="#c9b48f" stroke-width="5" stroke-linecap="round" opacity="0.45">
+    <path d="M184 92 q-14 -18 0 -36 q14 -18 0 -36"/>
+    <path d="M216 92 q14 -18 0 -36 q-14 -18 0 -36"/>
+  </g>
+  <!-- saucer -->
+  <ellipse cx="200" cy="236" rx="118" ry="22" fill="#1f2a44" opacity="0.12"/>
+  <ellipse cx="200" cy="230" rx="110" ry="20" fill="#ffffff" stroke="#e4dccb" stroke-width="3"/>
+  <!-- cup -->
+  <path d="M132 120 h136 l-14 96 a14 14 0 0 1 -14 12 h-80 a14 14 0 0 1 -14 -12 Z" fill="#ffffff" stroke="#e4dccb" stroke-width="3"/>
+  <!-- tea surface -->
+  <ellipse cx="200" cy="124" rx="64" ry="14" fill="url(#mc-tea)"/>
+  <ellipse cx="200" cy="124" rx="64" ry="14" fill="none" stroke="#9c6b3a" stroke-width="2" opacity="0.5"/>
+  <!-- spice dusting -->
+  <g fill="#8a4c13" opacity="0.7">
+    <circle cx="182" cy="122" r="1.8"/><circle cx="212" cy="126" r="1.6"/><circle cx="200" cy="120" r="1.5"/>
+  </g>
+  <!-- handle -->
+  <path d="M268 140 q40 4 36 40 q-4 32 -40 30" fill="none" stroke="#e4dccb" stroke-width="12" stroke-linecap="round"/>
+  <path d="M268 140 q40 4 36 40 q-4 32 -40 30" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <!-- marigold band -->
+  <rect x="138" y="196" width="124" height="7" rx="3.5" fill="#e8a33d" opacity="0.85"/>
+</svg>
